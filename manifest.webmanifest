@@ -1,9 +1,9 @@
 {
   "name": "Livro de Cume",
   "short_name": "Livro de Cume",
-  "description": "Caderneta de vias e trilhas com roadmap para a homologação ABGM. Funciona sem internet.",
+  "description": "Caderneta de escaladas, trilhas, travessias e montanhas, no Brasil e no mundo. Funciona sem internet.",
   "lang": "pt-BR",
-  "start_url": "./index.html#roadmap",
+  "start_url": "./index.html#inicio",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
