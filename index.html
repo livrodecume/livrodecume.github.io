@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Livro de Cume</title>
+<meta name="description" content="Caderneta de vias e trilhas com roadmap para a homologação ABGM. Funciona sem internet.">
+<meta name="theme-color" content="#F8FAF7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1A2220" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Livro de Cume">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* Layout: caderneta de montanha — cabeçalho fixo com abas roláveis; coluna de até 1080px; roadmap em grade + croqui vertical; vias e trilhas como fichas */
+:root{
+  --bg:#ECEFEB; --surface:#F8FAF7; --sunk:#E2E6E1; --ink:#19211E; --muted:#5A6660; --line:#CDD3CD;
+  --rope:#2A52C2; --rope-soft:#DCE4FA; --sling:#D99A16; --sling-soft:#FBEFD2;
+  --ok:#2C7A4C; --ok-soft:#DCEFE3; --warn:#A86C12; --warn-soft:#F7E9CF; --bad:#AE4137; --bad-soft:#F5DEDB;
+  /* só fontes do próprio aparelho: nada é baixado da internet */
+  --f-display:"Avenir Next Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,"Cascadia Mono",Consolas,"Roboto Mono",monospace;
+  --r:10px;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#121816; --surface:#1A2220; --sunk:#232D2A; --ink:#E5EBE7; --muted:#97A39D; --line:#2F3A36;
+  --rope:#86A2FF; --rope-soft:#233056; --sling:#F2BE4D; --sling-soft:#3B3016;
+  --ok:#62C68D; --ok-soft:#1C3527; --warn:#E6AE55; --warn-soft:#3A2E17; --bad:#EA7A6E; --bad-soft:#3E2220;
+  color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--rope);outline-offset:2px}
+[aria-invalid="true"]{border-color:var(--bad)!important}
+
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding-block:10px 0}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;padding-bottom:6px;min-width:0}
+.brand svg{flex:none}
+.brand h1{font-size:26px;text-transform:uppercase}
+.brand small{display:block;font-size:12px;color:var(--muted);font-family:var(--f-body);letter-spacing:.02em;text-transform:none;font-weight:500}
+.hdr-actions{display:flex;gap:8px;align-items:center;padding-bottom:6px}
+.netpill{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:var(--sunk);color:var(--muted)}
+.navscroll{width:100%;overflow-x:auto;scrollbar-width:none}
+.navscroll::-webkit-scrollbar{display:none}
+nav{display:flex;gap:2px;white-space:nowrap;padding-bottom:8px}
+nav a{text-decoration:none;color:var(--muted);font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px}
+nav a:hover{color:var(--ink)}
+nav a[aria-current="page"]{background:var(--ink);color:var(--surface)}
+nav a.add{color:var(--rope);border:1px solid var(--rope);margin-left:auto}
+nav a.add[aria-current="page"]{background:var(--rope);color:var(--surface)}
+.banner{border-bottom:1px solid var(--line);font-size:13px}
+.banner .wrap{padding-block:7px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.ex{background:var(--sling-soft)}
+.banner.bad{background:var(--bad-soft)}
+.banner.info{background:var(--rope-soft)}
+
+main{padding-block:24px 64px}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--muted)}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.vhead h2{font-size:30px;text-transform:uppercase}
+.vhead p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;font-weight:600;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--rope);border-color:var(--rope);color:var(--surface)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.btn.small{padding:4px 9px;font-size:12px}
+.btn.link{border:0;background:none;padding:2px 4px;color:var(--rope)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+h3.sec{font-size:20px;text-transform:uppercase;margin:24px 0 10px}
+
+/* boas-vindas */
+.welcome{max-width:640px;margin:8px auto 0;padding:28px 24px;display:flex;flex-direction:column;gap:18px}
+.welcome .logo{display:flex;align-items:center;gap:14px}
+.welcome h2{font-size:38px;text-transform:uppercase}
+.welcome p{margin:0;color:var(--muted);max-width:56ch}
+.welcome .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+
+/* roadmap */
+.summary{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;padding:20px}
+.ring{width:132px;height:132px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .val b{font-family:var(--f-display);font-size:40px;line-height:1}
+.ring .val span{font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.summary h2{font-size:30px}
+.summary p{margin:6px 0 12px;max-width:62ch;color:var(--muted)}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--sunk);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+.note{margin-top:12px;font-size:13px;padding:8px 12px;border-radius:8px;background:var(--rope-soft)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin-top:24px;align-items:start}
+.reqgroup{margin-bottom:24px}
+.reqgroup>h3{font-size:20px;text-transform:uppercase;margin-bottom:10px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.reqgroup>h3 span{font-family:var(--f-body);font-size:12px;font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0}
+.reqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.req{padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.req .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.req h4{margin:0;font-size:14px;font-weight:600;line-height:1.35}
+.req .count{font-family:var(--f-mono);font-size:13px;white-space:nowrap}
+.req .hint{font-size:13px;color:var(--muted);margin:0}
+.meter{height:6px;background:var(--sunk);border-radius:999px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--rope);border-radius:999px}
+.req.done .meter i{background:var(--ok)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.prog{background:var(--rope-soft);color:var(--rope)}
+.pill.todo{background:var(--sunk);color:var(--muted)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.free{white-space:normal;text-transform:none;letter-spacing:0;font-weight:500;font-size:12px;border-radius:6px}
+details.list{font-size:13px}
+details.list summary{cursor:pointer;color:var(--rope);font-weight:500}
+details.list ul{margin:6px 0 0;padding-left:18px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.chk input{accent-color:var(--rope);width:16px;height:16px;flex:none}
+.topo{padding:18px 18px 8px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 100px)}
+.topo h3{font-size:20px;text-transform:uppercase}
+.topo>p{font-size:12px;color:var(--muted);margin:2px 0 14px}
+.topo ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse}
+.topo li{position:relative;padding:0 0 18px 34px}
+.topo li::before{content:"";position:absolute;left:10px;top:4px;bottom:-4px;border-left:2px dashed var(--line)}
+.topo li:last-child::before{display:none}
+.topo li .st{position:absolute;left:2px;top:0;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:9px;font-family:var(--f-mono);color:var(--muted)}
+.topo li.now .st{border-color:var(--rope);background:var(--rope);color:var(--surface)}
+.topo li.now::before{border-left:2px solid var(--rope)}
+.topo li.summit .st{border-color:var(--sling);background:var(--sling-soft)}
+.topo li b{display:block;font-size:14px}
+.topo li span{display:block;font-size:12px;color:var(--muted)}
+.topo li.now b{color:var(--rope)}
+
+/* listas */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat{padding:12px 14px}
+.stat b{display:block;font-family:var(--f-display);font-size:30px;line-height:1.1}
+.stat span{font-size:12px;color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.filters input,.filters select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.filters input{flex:1;min-width:180px}
+.items{display:flex;flex-direction:column;gap:10px}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:14px;padding:14px 16px;align-items:start}
+.item.trek{grid-template-columns:minmax(0,1fr) auto}
+.ladder{position:relative;height:64px;width:28px}
+.ladder::before{content:"";position:absolute;left:13px;top:0;bottom:0;border-left:2px solid var(--rope)}
+.ladder i{position:absolute;left:9px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--rope)}
+.ladder i.sum{background:var(--sling);border-color:var(--sling)}
+.item h3{font-family:var(--f-body);font-size:16px;font-weight:600;letter-spacing:0}
+.where{font-size:13px;color:var(--muted)}
+.facts{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px}
+.facts span{white-space:nowrap}
+.facts em{font-style:normal;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--sunk);color:var(--ink)}
+.tag.ex{background:var(--sling-soft);color:var(--warn)}
+.tag.okc{background:var(--ok-soft);color:var(--ok)}
+.tag.pend{background:var(--warn-soft);color:var(--warn)}
+.grade{font-family:var(--f-mono);font-size:14px;font-weight:500;background:var(--ink);color:var(--surface);padding:4px 8px;border-radius:6px;white-space:nowrap}
+.cls{font-size:12px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap;border:1px solid var(--ink)}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+.date{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.act{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.confirmbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;padding:8px 10px;border-radius:8px;background:var(--bad-soft)}
+.thumbs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.thumbs img{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--sunk)}
+.profile{width:180px;max-width:100%;height:48px;display:block}
+.empty{padding:32px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.empty .btn{margin-top:10px}
+
+/* formulários */
+form.card{padding:20px;display:flex;flex-direction:column;gap:20px}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+legend{font-family:var(--f-display);font-weight:700;font-size:18px;text-transform:uppercase;margin-bottom:10px;padding:0}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f.w2{grid-column:span 2}.f.w4{grid-column:1/-1}
+.f label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.f input,.f select,.f textarea{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+.f small{font-size:11px;color:var(--muted)}
+.f label.chk{font-size:13px;font-weight:500;color:var(--ink);letter-spacing:0}
+.f .chk input{width:16px;height:16px;padding:0;flex:none}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;align-items:center}
+.preview{font-size:13px;padding:10px 12px;border-radius:8px;background:var(--sunk)}
+.editing{font-size:13px;padding:8px 12px;border-radius:8px;background:var(--rope-soft);display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.import{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px;border:1px dashed var(--rope);border-radius:var(--r);background:var(--rope-soft);font-size:13px}
+.import b{font-size:14px}
+.import .grow{flex:1;min-width:220px}
+.hidefile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.filelist{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+
+/* montanhas e gráficos */
+.chartcard{padding:16px 18px;min-width:0}
+.chartcard h3{font-size:20px;text-transform:uppercase}
+.chartcard .sub{font-size:12px;color:var(--muted);margin:2px 0 12px}
+.scrollx{overflow-x:auto}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart text{fill:var(--muted);font-family:var(--f-body);font-size:11px}
+.chart .lbl{fill:var(--ink);font-weight:600}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .bar{fill:var(--rope)}
+.chart g:hover .bar{opacity:.8}
+.chart .peak{fill:var(--rope-soft);stroke:var(--rope);stroke-width:2}
+.chart .peak.top{fill:var(--sling-soft);stroke:var(--sling)}
+.hbars{display:flex;flex-direction:column;gap:6px}
+.hb{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:8px;align-items:center;font-size:13px}
+.hb .tr{height:14px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.hb .tr i{display:block;height:100%;background:var(--rope);border-radius:0 4px 4px 0}
+.hb .n{font-family:var(--f-mono);text-align:right}
+table.t{width:100%;border-collapse:collapse;font-size:13px}
+table.t th,table.t td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.t th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12px;padding:6px 9px;border-radius:6px;max-width:240px}
+
+/* perfil */
+.course{padding:14px;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end}
+.course .f input{padding:6px 8px}
+.course h4{margin:0;font-size:14px}
+.course .req-l{font-size:12px;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:10px}
+.steps-ios{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.kbd{display:inline-block;padding:0 6px;border:1px solid var(--line);border-radius:5px;background:var(--bg);font-size:13px}
+.bkopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bkopt{display:flex;flex-direction:column;gap:6px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.bkopt span{font-size:13px;color:var(--muted)}
+.spacebar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--sunk);gap:2px}
+.spacebar i{display:block;height:100%}
+.spacebar i.s-data{background:var(--ok)}.spacebar i.s-foto{background:var(--rope)}.spacebar i.s-cert{background:var(--sling)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+@media (max-width:560px){.bkopts{grid-template-columns:minmax(0,1fr)}}
+.profgrid{padding:16px 18px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:860px){.profgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.profgrid{grid-template-columns:minmax(0,1fr)}}
+.mini-add{display:flex;gap:6px}
+.mini-add input{flex:1;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:13px}
+.vol li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.vol li:last-child{border-bottom:0}
+.panel{padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.panel p{margin:0;font-size:14px}
+.help p,.help li{font-size:14px;color:var(--ink)}
+.help ul{margin:6px 0;padding-left:20px}
+
+.sources{margin-top:32px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.sources a{color:var(--rope)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;z-index:50;max-width:calc(100% - 32px)}
+
+@media (max-width:860px){
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .topo{position:static}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .course{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .course>div:first-child{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .summary{grid-template-columns:1fr;justify-items:start}
+  .reqs{grid-template-columns:minmax(0,1fr)}
+  .item{grid-template-columns:20px minmax(0,1fr)}
+  .item.trek{grid-template-columns:minmax(0,1fr)}
+  .item .right{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;text-align:left}
+  .item.trek .right{grid-column:1}
+  .ladder{width:20px}.ladder::before{left:9px}.ladder i{left:5px}
+  .f.w2{grid-column:1/-1}
+  .brand h1{font-size:22px}
+  .welcome .grid{grid-template-columns:minmax(0,1fr)}
+  .welcome h2{font-size:32px}
+}
+@media (prefers-reduced-motion:no-preference){.meter i,.hb .tr i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M2 27 L11 9 L15 15 L20 5 L28 27 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="5" r="2.6" fill="var(--sling)"/></svg>
+      <h1>Livro de Cume<small id="brandSub">Caderneta de vias e trilhas · rumo à homologação ABGM</small></h1>
+    </div>
+    <div class="hdr-actions">
+      <span class="netpill" id="netPill" hidden>Sem internet · tudo funciona</span>
+      <button type="button" class="btn small" id="installBtn" hidden>Instalar app</button>
+    </div>
+    <div class="navscroll" id="navWrap">
+      <nav aria-label="Seções">
+        <a href="#roadmap" data-view="roadmap">Roadmap ABGM</a>
+        <a href="#vias" data-view="vias">Vias</a>
+        <a href="#trekking" data-view="trekking">Trekking</a>
+        <a href="#montanhas" data-view="montanhas">Montanhas</a>
+        <a href="#estatisticas" data-view="estatisticas">Estatísticas</a>
+        <a href="#perfil" data-view="perfil">Perfil e backup</a>
+        <a href="#registrar" data-view="registrar" class="add">+ Registrar</a>
+      </nav>
+    </div>
+  </div>
+  <div class="banner bad" id="memBanner" hidden><div class="wrap"><b>Este navegador não deixa o app salvar.</b> Pode ser uma janela anônima. O que você registrar agora some ao fechar; abra o app numa janela normal.</div></div>
+  <div class="banner ex" id="exBanner" hidden><div class="wrap"><span>Há <b>dados de exemplo</b> no seu livro para você conhecer o app.</span><button type="button" class="btn small" id="exRemoveTop">Remover exemplos</button></div></div>
+  <div class="banner info" id="bkBanner" hidden><div class="wrap"><span id="bkText"></span><button type="button" class="btn small" id="bkTop">Fazer backup agora</button></div></div>
+  <div class="banner info" id="updBanner" hidden><div class="wrap"><span><b>Nova versão do Livro de Cume disponível.</b> Seus registros continuam os mesmos.</span><button type="button" class="btn small primary" id="updBtn">Atualizar agora</button></div></div>
+  <div class="banner ex" id="iosBanner" hidden><div class="wrap"><span><b>Você está usando pelo navegador.</b> No iPhone, o app instalado na tela inicial guarda os dados separado do Safari. Para levar seus registros, faça um backup aqui e restaure no app instalado.</span><a class="btn small" href="#perfil">Ir para o backup</a></div></div>
+</header>
+
+<main class="wrap">
+  <!-- INSTALAR NO IPHONE (antes de começar) -->
+  <section id="v-instalar" hidden>
+    <div class="card welcome">
+      <div class="logo">
+        <svg width="56" height="56" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="var(--rope)"/><path d="M4 25 L11.5 10 L15 15 L19.5 6.5 L26 25 Z" fill="var(--surface)"/><circle cx="19.5" cy="6.5" r="2.6" fill="var(--sling)"/></svg>
+        <div><div class="eyebrow">Antes de começar</div><h2>Instale no iPhone</h2></div>
+      </div>
+      <p>No iPhone, o app instalado na tela inicial guarda os dados separado do Safari. Instale primeiro e use sempre pelo ícone, assim nada se perde.</p>
+      <ol class="steps-ios">
+        <li>Toque no botão <b>Compartilhar</b> <span class="kbd" aria-hidden="true">⬆︎</span> na barra do Safari.</li>
+        <li>Role as opções e toque em <b>Adicionar à Tela de Início</b>.</li>
+        <li>Confirme em <b>Adicionar</b>. O ícone do Livro de Cume aparece com os seus outros apps.</li>
+        <li>Feche o Safari e abra o app pelo ícone novo.</li>
+      </ol>
+      <p class="muted" style="font-size:13px">No Chrome ou Edge do iPhone também funciona: botão Compartilhar e depois “Adicionar à Tela de Início”.</p>
+      <div class="actions" style="justify-content:flex-start"><button type="button" class="btn" id="iosSkip">Usar no navegador mesmo assim</button></div>
+    </div>
+  </section>
+
+  <!-- BOAS-VINDAS -->
+  <section id="v-inicio" hidden>
+    <form class="card welcome" id="formInicio" novalidate>
+      <div class="logo">
+        <svg width="56" height="56" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="6" fill="var(--rope)"/><path d="M4 25 L11.5 10 L15 15 L19.5 6.5 L26 25 Z" fill="var(--surface)"/><circle cx="19.5" cy="6.5" r="2.6" fill="var(--sling)"/></svg>
+        <div><div class="eyebrow">Um presente para a sua jornada</div><h2>Seu Livro de Cume</h2></div>
+      </div>
+      <p>Registre cada via e cada trilha, acompanhe os requisitos mínimos da CBME para a homologação pela ABGM e tenha seu currículo pronto quando chegar a hora. Tudo fica guardado neste aparelho e funciona sem internet.</p>
+      <div class="grid">
+        <div class="f" style="grid-column:1/-1"><label for="o-nome">Seu nome</label><input id="o-nome" autocomplete="name" placeholder="Como quer ser chamado(a)"></div>
+        <div class="f"><label for="o-nasc">Data de nascimento</label><input id="o-nasc" type="date"></div>
+        <div class="f"><label for="o-ini">Quando começou no montanhismo</label><input id="o-ini" type="date"></div>
+        <div class="f" style="grid-column:1/-1"><label for="o-meta">Meta de homologação</label><select id="o-meta"><option value="esc">Guia de Escalada</option><option value="mon">Guia de Montanha (escalada + caminhada)</option></select></div>
+        <div class="f" style="grid-column:1/-1"><label class="chk" for="o-ex"><input type="checkbox" id="o-ex" checked> Começar com alguns registros de exemplo para conhecer o app (dá para remover com um toque)</label></div>
+      </div>
+      <div class="actions" style="justify-content:space-between">
+        <label class="btn" for="o-restore">Já tenho um backup</label><input type="file" id="o-restore" class="hidefile" accept=".json,application/json">
+        <button type="submit" class="btn primary">Abrir meu Livro de Cume</button>
+      </div>
+      <div class="confirmbar" id="o-restoreMsg" hidden></div>
+    </form>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="v-roadmap" hidden>
+    <div class="card summary">
+      <div class="ring" id="ring"></div>
+      <div>
+        <div class="eyebrow">Meta de homologação</div>
+        <h2 id="goalTitle">Guia de Escalada</h2>
+        <p id="goalText"></p>
+        <div class="ctrls">
+          <div class="seg" role="group" aria-label="Categoria alvo">
+            <button type="button" id="g-esc" aria-pressed="true">Guia de Escalada</button>
+            <button type="button" id="g-mon" aria-pressed="false">Guia de Montanha</button>
+          </div>
+          <button type="button" class="btn" id="exportBtn">Exportar currículo (CSV)</button>
+        </div>
+        <div class="note" id="goalNote" hidden>A ABGM informou que, por enquanto, só a homologação de Guia de Escalada está aberta. Guia de Montanha soma os requisitos de Guia de Escalada e de Guia de Caminhada.</div>
+      </div>
+    </div>
+    <div class="cols">
+      <div id="reqs"></div>
+      <aside class="card topo" aria-label="Etapas da homologação">
+        <h3>Croqui da homologação</h3>
+        <p>Leia de baixo para cima, como um croqui. Você está na P1.</p>
+        <ol id="steps"></ol>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VIAS -->
+  <section id="v-vias" hidden>
+    <div class="vhead"><div><h2>Vias</h2><p>Cada ficha diz se a via entra no currículo e em quais faixas da CBME.</p></div><div class="btns"><a class="btn primary" href="#registrar" data-reg="via">+ Registrar via</a></div></div>
+    <div class="stats" id="viaStats"></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Buscar via, local ou parceiro" aria-label="Buscar vias">
+      <select id="fTipo" aria-label="Filtrar por tipo"><option value="">Todos os tipos</option><option value="tradicional">Tradicional</option><option value="esportiva">Esportiva</option><option value="bigwall">Big wall</option></select>
+      <select id="fConta" aria-label="Filtrar por contagem ABGM"><option value="">Contando ou não</option><option value="sim">Conta para a ABGM</option><option value="nao">Não conta</option></select>
+    </div>
+    <div class="items" id="ascents"></div>
+  </section>
+
+  <!-- TREKKING -->
+  <section id="v-trekking" hidden>
+    <div class="vhead"><div><h2>Trekking</h2><p>Caminhadas classificadas pela metodologia FEMERJ. Importe o GPX ou KML exportado do Wikiloc, Strava, Garmin, AllTrails ou Gaia GPS.</p></div><div class="btns"><a class="btn primary" href="#registrar" data-reg="trek">+ Registrar caminhada</a></div></div>
+    <div class="stats" id="trekStats"></div>
+    <div class="items" id="treks"></div>
+  </section>
+
+  <!-- MONTANHAS -->
+  <section id="v-montanhas" hidden>
+    <div class="vhead"><div><h2>Montanhas</h2><p>Cumes e paredes que você visitou, juntando vias e trilhas. Altitudes do catálogo são aproximadas; a do seu registro tem prioridade.</p></div></div>
+    <div class="card chartcard">
+      <h3>Seu horizonte</h3>
+      <div class="sub">Os 10 pontos mais altos que você alcançou, em escala. O mais alto em amarelo.</div>
+      <div class="scrollx" id="skyline"></div>
+    </div>
+    <div class="card chartcard" style="margin-top:16px"><div class="scrollx"><table class="t" id="mtTable"></table></div></div>
+  </section>
+
+  <!-- ESTATÍSTICAS -->
+  <section id="v-estatisticas" hidden>
+    <div class="vhead"><div><h2>Estatísticas</h2><p>Passe o cursor ou toque nas barras para ver os valores.</p></div></div>
+    <div class="grid2">
+      <div class="card chartcard"><h3>Metros de parede por ano</h3><div class="sub">Soma da extensão das vias concluídas, guiadas ou não.</div><div id="chMetros"></div></div>
+      <div class="card chartcard"><h3>Quilômetros de trilha por ano</h3><div class="sub">Distância total das caminhadas registradas.</div><div id="chKm"></div></div>
+      <div class="card chartcard"><h3>Pirâmide de graus guiados</h3><div class="sub">Vias distintas guiadas por você, pelo lance mais difícil.</div><div id="chPir"></div></div>
+      <div class="card chartcard"><h3>Parceiros de cordada</h3><div class="sub">Quantas vias você escalou com cada pessoa.</div><div id="chParc"></div></div>
+    </div>
+    <div class="card chartcard" style="margin-top:16px"><h3>Estados</h3><div class="sub">Atividades por estado.</div><div class="chips" id="chUF"></div></div>
+  </section>
+
+  <!-- PERFIL -->
+  <section id="v-perfil" hidden>
+    <div class="vhead"><div><h2>Perfil e backup</h2><p>Seus dados ficam só neste aparelho. Faça backup de vez em quando e guarde o arquivo num lugar seguro.</p></div></div>
+    <div class="card profgrid" id="profBox">
+      <div class="f"><label for="p-nome">Nome</label><input id="p-nome"></div>
+      <div class="f"><label for="p-nasc">Data de nascimento</label><input id="p-nasc" type="date"></div>
+      <div class="f"><label for="p-ini">Início no montanhismo</label><input id="p-ini" type="date"></div>
+      <div class="f" style="justify-content:flex-end"><label class="chk" for="p-overlap"><input type="checkbox" id="p-overlap"> Uma via ou trilha conta em mais de uma faixa</label></div>
+    </div>
+
+    <h3 class="sec">Backup e exportação</h3>
+    <div class="card panel">
+      <p id="bkStatus"></p>
+      <div class="bkopts">
+        <div class="bkopt"><b>Backup leve</b><span id="bkLightSize">Só os registros, sem fotos nem certificados. Pequeno, dá para mandar por WhatsApp ou e-mail.</span><button type="button" class="btn primary" id="bkLight">Baixar backup leve</button></div>
+        <div class="bkopt"><b>Backup completo</b><span id="bkFullSize">Registros, fotos e certificados. Use para trocar de celular.</span><button type="button" class="btn" id="bkBtn">Baixar backup completo</button></div>
+      </div>
+      <div class="btns">
+        <label class="btn" for="restoreIn">Restaurar backup</label><input type="file" id="restoreIn" class="hidefile" accept=".json,application/json">
+        <button type="button" class="btn" id="exportBtn2">Exportar currículo (CSV)</button>
+      </div>
+      <div class="confirmbar" id="restoreMsg" hidden></div>
+      <p class="muted" style="font-size:13px">No iPhone, escolha “Salvar em Arquivos” e depois o iCloud Drive para o backup ficar guardado na nuvem da Apple. Restaurar um backup leve mantém as fotos que já estão neste aparelho.</p>
+    </div>
+
+    <h3 class="sec">Espaço usado</h3>
+    <div class="card panel" id="spaceBox"><p class="muted">Calculando…</p></div>
+
+    <h3 class="sec">Cursos</h3>
+    <p class="muted" style="margin:-4px 0 10px;font-size:13px">Validade conforme CBME DT-2018/01: autorresgate recicla a cada 2 anos; primeiros socorros e orientação, a cada 3 anos (ou antes, se o certificado disser).</p>
+    <div class="stack" id="courses"></div>
+
+    <h3 class="sec">Trabalho voluntário</h3>
+    <div class="card" style="padding:14px 16px">
+      <ul id="volList" class="vol" style="margin:0 0 10px;padding:0;list-style:none;font-size:14px"></ul>
+      <div class="mini-add"><input id="volIn" placeholder="Ex.: Troca de chapeletas — Pedra do Baú (2026)" aria-label="Novo trabalho voluntário"><button type="button" class="btn" id="volAdd">Adicionar</button></div>
+    </div>
+
+    <h3 class="sec">Como o app funciona</h3>
+    <div class="card panel help">
+      <p><b>Sem internet.</b> Depois de aberto uma vez com internet, o app fica guardado no aparelho e abre normalmente em trilha, na montanha ou em modo avião.</p>
+      <p><b>Instalar na tela inicial.</b></p>
+      <ul>
+        <li>Android (Chrome): menu ⋮ e depois “Instalar app” ou “Adicionar à tela inicial”.</li>
+        <li>iPhone (Safari): botão Compartilhar e depois “Adicionar à Tela de Início”.</li>
+        <li>Computador (Chrome ou Edge): ícone de instalar na barra de endereço.</li>
+      </ul>
+      <p><b>Privacidade.</b> Nada é enviado para servidor nenhum. Se você apagar os dados do navegador ou desinstalar o app, os registros somem, por isso o backup é importante.</p>
+      <p><b>Importar trilhas.</b> No Wikiloc, Strava, Garmin Connect, AllTrails ou Gaia GPS, exporte a atividade como GPX ou KML e escolha o arquivo em Registrar → Caminhada.</p>
+      <div class="btns" style="margin-top:4px">
+        <button type="button" class="btn" id="exRemove">Remover dados de exemplo</button>
+        <button type="button" class="btn" id="wipeBtn">Apagar tudo deste aparelho</button>
+      </div>
+      <div class="confirmbar" id="wipeMsg" hidden><span>Apagar todos os registros, fotos e certificados deste aparelho? Isso não pode ser desfeito. Baixe um backup antes se quiser guardar.</span><button type="button" class="btn small" id="wipeNo">Cancelar</button><button type="button" class="btn small danger" id="wipeYes">Apagar tudo</button></div>
+      <p class="muted" style="font-size:12px" id="appInfo"></p>
+    </div>
+  </section>
+
+  <!-- REGISTRAR -->
+  <section id="v-registrar" hidden>
+    <div class="vhead"><div><h2 id="regTitle">Registrar</h2></div>
+      <div class="seg" role="group" aria-label="Tipo de registro"><button type="button" id="r-via" aria-pressed="true">Via de escalada</button><button type="button" id="r-trek" aria-pressed="false">Caminhada</button></div>
+    </div>
+
+    <form id="formVia" class="card" novalidate>
+      <div class="editing" id="editViaBar" hidden><span>Editando uma via já registrada.</span><button type="button" class="btn small" id="cancelEditVia">Cancelar edição</button></div>
+      <datalist id="dl-vias"></datalist><datalist id="dl-locais"></datalist>
+      <fieldset>
+        <legend>A via</legend>
+        <div class="f w2"><label for="i-via">Nome da via</label><input id="i-via" list="dl-vias" required placeholder="Comece a digitar: vias já registradas aparecem"><small>Ao escolher uma via sua, grau, extensão e local são preenchidos.</small></div>
+        <div class="f w2"><label for="i-local">Montanha / setor</label><input id="i-local" list="dl-locais" required placeholder="Ex.: Pão de Açúcar"><small>Do catálogo, preenche cidade e altitude.</small></div>
+        <div class="f w2"><label for="i-cidade">Cidade – UF</label><input id="i-cidade" placeholder="Ex.: Rio de Janeiro – RJ"></div>
+        <div class="f"><label for="i-data">Data</label><input id="i-data" type="date" required></div>
+        <div class="f"><label for="i-tipo">Tipo</label><select id="i-tipo"><option value="tradicional">Tradicional</option><option value="esportiva">Esportiva</option><option value="bigwall">Big wall</option></select></div>
+      </fieldset>
+      <fieldset>
+        <legend>Graduação (CBME DT-2016/01)</legend>
+        <div class="f"><label for="i-geral">Grau geral</label><select id="i-geral"></select></div>
+        <div class="f"><label for="i-crux">Lance mais difícil</label><select id="i-crux"></select></div>
+        <div class="f"><label for="i-e">Exposição</label><select id="i-e"><option value="">—</option><option>E1</option><option>E2</option><option>E3</option><option>E4</option><option>E5</option></select></div>
+        <div class="f"><label for="i-d">Duração</label><select id="i-d"><option value="">—</option><option>D1</option><option>D2</option><option>D3</option><option>D4</option><option>D5</option><option>D6</option><option>D7</option></select></div>
+      </fieldset>
+      <fieldset>
+        <legend>Tamanho e altitude</legend>
+        <div class="f"><label for="i-ext">Extensão (m)</label><input id="i-ext" type="number" min="1" inputmode="numeric" required placeholder="280"></div>
+        <div class="f"><label for="i-enf">Enfiadas</label><input id="i-enf" type="number" min="1" inputmode="numeric" placeholder="7"></div>
+        <div class="f"><label for="i-alt">Altitude do cume (m)</label><input id="i-alt" type="number" min="0" inputmode="numeric" placeholder="396"></div>
+        <div class="f"><label for="i-prot">Proteção</label><select id="i-prot"><option value="fixa">Só fixa</option><option value="mista">Mista</option><option value="movel">Só móvel</option></select></div>
+      </fieldset>
+      <fieldset>
+        <legend>Cordada, estilo e comprovação</legend>
+        <div class="f w2"><label for="i-cord">Parceiros de cordada</label><input id="i-cord" placeholder="Separe por vírgula"></div>
+        <div class="f"><label for="i-lider">Quem guiou</label><select id="i-lider"><option value="guiei">Guiei todas as enfiadas</option><option value="alternei">Alternamos</option><option value="segui">Fui de segundo</option></select></div>
+        <div class="f"><label for="i-estilo">Estilo</label><select id="i-estilo"><option value="avista">À vista</option><option value="flash">Flash</option><option value="trabalhada">Trabalhada</option><option value="nao">Não encadenei</option></select></div>
+        <div class="f"><label for="i-tent">Tentativas</label><input id="i-tent" type="number" min="1" value="1" inputmode="numeric"><small>Grau trabalhado vale com até 3</small></div>
+        <div class="f"><label for="i-fotos">Fotos e croqui</label><input id="i-fotos" type="file" accept="image/*" multiple><small>A CBME pode pedir como prova</small></div>
+        <div class="f w2" style="justify-content:center"><label class="chk" for="i-guia"><input type="checkbox" id="i-guia"> Fui com guia contratado</label></div>
+        <div class="f w4" id="fotosAtuaisBox" hidden><label>Fotos já anexadas</label><div class="filelist" id="fotosAtuais"></div></div>
+        <div class="f w4"><label for="i-notas">Notas</label><textarea id="i-notas" rows="2" placeholder="Condições, saída, descida, croqui…"></textarea></div>
+      </fieldset>
+      <div class="preview" id="previewVia" aria-live="polite"></div>
+      <div class="actions"><button type="reset" class="btn">Limpar</button><button type="submit" class="btn primary" id="submitVia">Registrar via</button></div>
+    </form>
+
+    <form id="formTrek" class="card" novalidate hidden>
+      <div class="editing" id="editTrekBar" hidden><span>Editando uma caminhada já registrada.</span><button type="button" class="btn small" id="cancelEditTrek">Cancelar edição</button></div>
+      <div class="import">
+        <div class="grow"><b>Importar trilha gravada</b><br>Exporte o track como GPX ou KML no Wikiloc, Strava, Garmin Connect, AllTrails ou Gaia GPS e escolha o arquivo aqui. Distância, desnível, duração, altitude máxima e data são calculados no seu aparelho.</div>
+        <label class="btn primary" for="i-gpx">Escolher GPX ou KML</label><input type="file" id="i-gpx" class="hidefile" accept=".gpx,.kml,application/gpx+xml,application/vnd.google-earth.kml+xml,application/xml,text/xml">
+      </div>
+      <fieldset>
+        <legend>A trilha</legend>
+        <div class="f w2"><label for="t-nome">Nome da trilha ou travessia</label><input id="t-nome" required placeholder="Ex.: Travessia Petrópolis x Teresópolis"></div>
+        <div class="f"><label for="t-cume">Cume principal</label><input id="t-cume" list="dl-locais" placeholder="Ex.: Pedra do Sino"></div>
+        <div class="f"><label for="t-uf">Cidade – UF</label><input id="t-uf" placeholder="Ex.: Petrópolis – RJ"></div>
+        <div class="f"><label for="t-data">Data de início</label><input id="t-data" type="date" required></div>
+        <div class="f"><label for="t-dias">Dias</label><input id="t-dias" type="number" min="1" value="1" inputmode="numeric"></div>
+        <div class="f w2" style="justify-content:center"><label class="chk" for="t-guia"><input type="checkbox" id="t-guia"> Fui com guia contratado</label></div>
+      </fieldset>
+      <fieldset>
+        <legend>Números (FEMERJ considera o percurso total)</legend>
+        <div class="f"><label for="t-km">Distância (km)</label><input id="t-km" type="number" step="0.1" min="0" inputmode="decimal" required></div>
+        <div class="f"><label for="t-up">Desnível positivo (m)</label><input id="t-up" type="number" min="0" inputmode="numeric"></div>
+        <div class="f"><label for="t-down">Desnível negativo (m)</label><input id="t-down" type="number" min="0" inputmode="numeric"></div>
+        <div class="f"><label for="t-h">Duração total (h)</label><input id="t-h" type="number" step="0.5" min="0" inputmode="decimal"></div>
+        <div class="f"><label for="t-alt">Altitude máxima (m)</label><input id="t-alt" type="number" min="0" inputmode="numeric"></div>
+        <div class="f w2"><label for="t-cls">Classificação FEMERJ</label><select id="t-cls"></select><small id="t-sug">Sugestão calculada pela maioria entre duração, distância e desnível. Ajuste por obstáculos e piso.</small></div>
+        <div class="f" style="justify-content:center"><label class="chk" for="t-longo"><input type="checkbox" id="t-longo"> Longo curso</label></div>
+        <div class="f w4"><label for="t-notas">Notas</label><textarea id="t-notas" rows="2" placeholder="Pernoites, água, condições…"></textarea></div>
+      </fieldset>
+      <div class="preview" id="previewTrek" aria-live="polite"></div>
+      <div class="actions"><button type="reset" class="btn">Limpar</button><button type="submit" class="btn primary" id="submitTrek">Registrar caminhada</button></div>
+    </form>
+  </section>
+
+  <div class="sources">
+    Requisitos: <a href="https://cbme.org.br/novo/wp-content/uploads/2025/03/CBME-DT-2016_04-v10-Atividades-minimas-obrigatorias.pdf" target="_blank" rel="noopener">CBME DT-2016/04</a> (atividades mínimas),
+    <a href="https://www.abgm.pro.br/wp-content/uploads/2024/07/CBME-DT-2018_01-v10-Cursos-Obrigatorios-para-a-Homologacao-de-Profissionais-de-Montanhismo.pdf" target="_blank" rel="noopener">CBME DT-2018/01</a> (cursos),
+    <a href="https://www.abgm.pro.br/wp-content/uploads/2024/07/FEEMERJ_STM-2015_01_-Sistema-de-graduacao-de-trilhas_compressed.pdf" target="_blank" rel="noopener">FEMERJ 2015/01</a> (trilhas) e
+    <a href="https://www.abgm.pro.br/passo-a-passo-para-homologacao/" target="_blank" rel="noopener">passo a passo da ABGM</a>. Regras de dezembro de 2026; confira a versão vigente antes de enviar o currículo.
+  </div>
+</main>
+<div class="tip" id="tip" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+"use strict";
+const APP_VERSION="1.1.0";
+const $=id=>document.getElementById(id);
+const CRUX=["I","Isup","II","IIsup","III","IIIsup","IV","IVsup","V","Vsup","VI","VIsup","VIIa","VIIb","VIIc","VIIIa","VIIIb","VIIIc","IXa","IXb","IXc","Xa","Xb","Xc"];
+const ci=c=>CRUX.indexOf(c);
+const TODAY=new Date(),YEAR=TODAY.getFullYear();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate=d=>{if(!d)return"—";const [y,m,dd]=String(d).split("-");return `${dd}/${m}/${y}`};
+const nf=(n,d=0)=>Number(n||0).toLocaleString("pt-BR",{maximumFractionDigits:d,minimumFractionDigits:d});
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/\s+/g," ").trim();
+const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fileId=()=>"f"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmtBytes=b=>b<1024?`${b} B`:b<1048576?`${nf(b/1024)} KB`:b<1073741824?`${nf(b/1048576,1)} MB`:`${nf(b/1073741824,1)} GB`;
+
+/* Fotos: reduz para no máximo 1600 px e JPEG 80% antes de guardar (de 3–5 MB para ~250 KB) */
+const MAX_PX=1600,JPEG_Q=.8;
+async function compressImage(file){
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type||"")&&!/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name||""))return {blob:file,name:file.name,type:file.type||"application/octet-stream"};
+  try{
+    let src,w,h,close=()=>{};
+    if(window.createImageBitmap){try{src=await createImageBitmap(file,{imageOrientation:"from-image"})}catch(_){src=await createImageBitmap(file)}w=src.width;h=src.height;close=()=>src.close&&src.close()}
+    else{const url=URL.createObjectURL(file);src=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url});w=src.naturalWidth;h=src.naturalHeight;close=()=>URL.revokeObjectURL(url)}
+    const k=Math.min(1,MAX_PX/Math.max(w,h)),cw=Math.round(w*k),ch=Math.round(h*k);
+    const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;
+    const ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cw,ch);ctx.drawImage(src,0,0,cw,ch);close();
+    const out=await new Promise(res=>cv.toBlob(res,"image/jpeg",JPEG_Q));
+    if(!out||out.size>=file.size)return {blob:file,name:file.name,type:file.type};
+    return {blob:out,name:(file.name||"foto").replace(/\.[^.]+$/,"")+".jpg",type:"image/jpeg"};
+  }catch(_){return {blob:file,name:file.name,type:file.type}}
+}
+
+/* ================= armazenamento no aparelho (IndexedDB) ================= */
+const store=(()=>{
+  let db=null;const memKV=new Map(),memFiles=new Map();
+  const p=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+  const os=(s,m)=>db.transaction(s,m).objectStore(s);
+  return {
+    mem:false,
+    async open(){
+      try{
+        if(!window.indexedDB)throw new Error("sem IndexedDB");
+        db=await new Promise((res,rej)=>{const r=indexedDB.open("livro-de-cume",1);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains("kv"))d.createObjectStore("kv");if(!d.objectStoreNames.contains("files"))d.createObjectStore("files")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("bloqueado"))});
+        await p(os("kv","readwrite").put(1,"__teste"));
+      }catch(e){db=null;this.mem=true}
+    },
+    get(k){return this.mem?Promise.resolve(memKV.get(k)):p(os("kv","readonly").get(k))},
+    set(k,v){if(this.mem){memKV.set(k,v);return Promise.resolve()}return p(os("kv","readwrite").put(v,k))},
+    putFile(id,rec){if(this.mem){memFiles.set(id,rec);return Promise.resolve()}return p(os("files","readwrite").put(rec,id))},
+    getFile(id){return this.mem?Promise.resolve(memFiles.get(id)):p(os("files","readonly").get(id))},
+    delFile(id){if(this.mem){memFiles.delete(id);return Promise.resolve()}return p(os("files","readwrite").delete(id))},
+    allFiles(){if(this.mem)return Promise.resolve([...memFiles.entries()]);return new Promise((res,rej)=>{const out=[];const c=os("files","readonly").openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){out.push([cur.key,cur.value]);cur.continue()}else res(out)};c.onerror=()=>rej(c.error)})},
+    async clearAll(){if(this.mem){memKV.clear();memFiles.clear();return}await p(os("kv","readwrite").clear());await p(os("files","readwrite").clear())}
+  };
+})();
+let state=null,saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{store.set("state",state).catch(()=>toast("Não consegui salvar. Verifique o espaço do aparelho."))},200)}
+const nextId=()=>++state.seq;
+const urlCache=new Map();
+async function fileURL(id){if(urlCache.has(id))return urlCache.get(id);const r=await store.getFile(id);if(!r)return null;const u=URL.createObjectURL(r.blob);urlCache.set(id,u);return u}
+function hydrateImages(root=document){root.querySelectorAll("img[data-file]:not([src])").forEach(async img=>{const u=await fileURL(img.dataset.file);if(u)img.src=u;else img.hidden=true})}
+async function removeFiles(list){for(const f of list||[]){try{await store.delFile(f.id)}catch(_){}const u=urlCache.get(f.id);if(u){URL.revokeObjectURL(u);urlCache.delete(f.id)}}}
+
+/* ================= catálogo e regras ================= */
+const PEAKS=[
+  ["Pico da Neblina","São Gabriel da Cachoeira – AM",2995],["Pico da Bandeira","Alto Caparaó – MG",2891],["Pedra da Mina","Passa Quatro – MG",2798],
+  ["Agulhas Negras","Itatiaia – RJ",2791],["Monte Roraima","Pacaraima – RR",2734],["Prateleiras","Itatiaia – RJ",2548],["Pico dos Marins","Piquete – SP",2420],
+  ["Pedra do Sino","Teresópolis – RJ",2263],["Castelos do Açu","Petrópolis – RJ",2245],["Pedra do Baú","São Bento do Sapucaí – SP",1950],["Pico Paraná","Campina Grande do Sul – PR",1877],
+  ["Pedra Azul","Domingos Martins – ES",1822],["Pico do Itacolomi","Ouro Preto – MG",1772],["Dedo de Deus","Teresópolis – RJ",1692],["Conjunto Marumbi – Olimpo","Morretes – PR",1539],
+  ["Serra do Cipó","Santana do Riacho – MG",1200],["Pedra Riscada","São José do Divino – MG",1100],["Pedra da Gávea","Rio de Janeiro – RJ",844],["Corcovado","Rio de Janeiro – RJ",710],
+  ["Pedra Camelo","Pancas – ES",700],["Pedra do Cruzeiro","Quixadá – CE",500],["Pão de Açúcar","Rio de Janeiro – RJ",396],["Morro da Urca","Rio de Janeiro – RJ",220]
+].map(([n,c,a])=>({n,c,a}));
+const peakBy=name=>PEAKS.find(p=>norm(p.n)===norm(name));
+const CLASSES=[
+  {id:"L", n:"Leve",             h:1,  km:3,  up:200,  dn:400},
+  {id:"LS",n:"Leve superior",    h:2,  km:6,  up:400,  dn:600},
+  {id:"M", n:"Moderada",         h:4,  km:12, up:600,  dn:800},
+  {id:"MS",n:"Moderada superior",h:6,  km:18, up:800,  dn:1200},
+  {id:"P", n:"Pesada",           h:8,  km:24, up:1200, dn:2000},
+  {id:"PS",n:"Pesada superior",  h:12, km:36, up:2000, dn:2600},
+  {id:"EP",n:"Extra pesada",     h:1/0,km:1/0,up:1/0, dn:1/0}
+];
+const clsIdx=id=>Math.max(0,CLASSES.findIndex(c=>c.id===id));
+const lvl=(v,key)=>CLASSES.findIndex(c=>v<=c[key]);
+function suggestClass(t){
+  const parts=[];
+  if(t.h>0)parts.push(lvl(t.h,"h"));
+  if(t.km>0)parts.push(lvl(t.km,"km"));
+  if(t.up>0||t.down>0)parts.push(Math.max(lvl(t.up||0,"up"),lvl(t.down||0,"dn")));
+  if(!parts.length)return null;
+  parts.sort((a,b)=>a-b);return CLASSES[parts[Math.floor((parts.length-1)/2)]].id;
+}
+const COURSES={
+  "CAR-2":{n:"Autorresgate CAR-2 (vias de escalada)",h:18,anos:2},
+  "WAFA":{n:"Primeiros socorros avançado em áreas remotas (WAFA)",h:40,anos:3},
+  "CONAM":{n:"Orientação e navegação em montanha (CONAM)",h:16,anos:3}
+};
+function courseStatus(id){
+  const c=state.cursos[id],R=COURSES[id];
+  if(!c||!c.data)return {ok:false,st:"todo",label:"Não informado",hint:`Mínimo de ${R.h} h. Guarde o certificado com data, ministrante e assinatura.`};
+  if((+c.horas||0)<R.h)return {ok:false,st:"bad",label:"Carga horária baixa",hint:`O certificado informa ${c.horas||0} h; o mínimo é ${R.h} h.`};
+  const exp=new Date(c.data+"T12:00:00");exp.setFullYear(exp.getFullYear()+R.anos);
+  const days=Math.round((exp-TODAY)/864e5),expS=fmtDate(exp.toISOString().slice(0,10));
+  if(days<0)return {ok:false,st:"bad",label:"Vencido",exp:expS,hint:`Venceu em ${expS}. Recicle o curso (validade máxima de ${R.anos} anos).`};
+  if(days<=90)return {ok:true,st:"warn",label:`Vence em ${days} dia${days===1?"":"s"}`,exp:expS,hint:`Válido até ${expS}. Programe a reciclagem.`};
+  return {ok:true,st:"ok",label:"Válido",exp:expS,hint:`Válido até ${expS}.`};
+}
+const BUCKETS=[
+  {id:"b100",need:10,short:"6º · 100 m+",label:"Guiar 10 vias de grau geral 6º ou maior com 100 m ou mais",test:a=>a.geral>=6&&a.ext>=100},
+  {id:"b250",need:16,short:"5º · 250 m+",label:"Guiar 16 vias de grau geral 5º ou maior com 250 m ou mais",test:a=>a.geral>=5&&a.ext>=250},
+  {id:"b450",need:4, short:"5º · 450 m+",label:"Guiar 4 vias de grau geral 5º ou maior com 450 m ou mais",test:a=>a.geral>=5&&a.ext>=450}
+];
+const TBUCKETS=[
+  {id:"tp", need:20,short:"Pesada",label:"20 caminhadas pesadas",test:t=>clsIdx(t.cls)>=clsIdx("P")},
+  {id:"tep",need:4, short:"Extra pesada",label:"4 caminhadas extra pesadas",test:t=>t.cls==="EP"}
+];
+const keyVia=a=>norm(a.via+"|"+a.local),keyTrek=t=>norm(t.nome);
+const recentYear=d=>+String(d).slice(0,4)>=YEAR-3;
+
+/* ================= estado inicial e exemplos ================= */
+function defaultState(){return {v:1,seq:0,criadoEm:todayISO(),ultimoBackup:null,goal:"esc",overlap:true,profile:{nome:"",nascimento:"",inicio:""},cursos:{},voluntario:[],ascents:[],treks:[]}}
+function makeProfile(start,max,n,seed,bumps){
+  const out=[];let s=seed;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
+  for(let i=0;i<n;i++){const t=i/(n-1);let v=Math.pow(Math.sin(Math.PI*t),.8);if(bumps>1)v=.55*v+.45*Math.abs(Math.sin(Math.PI*bumps*t));out.push(Math.round(start+(max-start)*v*(.92+rnd()*.08)))}
+  out[Math.floor(n/2)]=max;return out;
+}
+function addSamples(){
+  const A=o=>state.ascents.push(Object.assign({id:nextId(),exemplo:true,E:"",D:"",tentativas:1,guiaContratado:false,notas:"",tipo:"tradicional",conf:"nao",fotos:[],fotosEx:0},o));
+  const T=o=>state.treks.push(Object.assign({id:nextId(),exemplo:true,guia:false,longo:false,fonte:"GPX",notas:"",perfil:null},o));
+  A({via:"Diedro dos Ventos",local:"Pão de Açúcar",cidade:"Rio de Janeiro – RJ",data:"2022-05-02",geral:5,crux:"VI",E:"E2",D:"D1",ext:280,enf:7,alt:396,prot:"mista",cordada:["Parceiro de exemplo"],lider:"guiei",estilo:"avista",conf:"confirmada",fotosEx:2});
+  A({via:"Fenda do Bugio",local:"Pedra do Baú",cidade:"São Bento do Sapucaí – SP",data:"2023-09-19",geral:6,crux:"VIsup",E:"E2",D:"D2",ext:180,enf:5,alt:1950,prot:"movel",cordada:["Parceiro de exemplo"],lider:"guiei",estilo:"avista"});
+  A({via:"Placa da Cerração",local:"Pedra da Gávea",cidade:"Rio de Janeiro – RJ",data:"2024-08-08",geral:6,crux:"VIIa",E:"E2",D:"D2",ext:350,enf:9,alt:844,prot:"fixa",cordada:["Parceira de exemplo"],lider:"guiei",estilo:"trabalhada",tentativas:5,notas:"Exemplo: cinco tentativas no crux, por isso não vale como VIIa trabalhado."});
+  A({via:"Teto do Gavião",local:"Conjunto Marumbi – Olimpo",cidade:"Morretes – PR",data:"2025-04-17",geral:5,crux:"VIsup",E:"E3",D:"D3",ext:470,enf:12,alt:1539,prot:"mista",cordada:["Parceira de exemplo"],lider:"guiei",estilo:"avista",conf:"pendente"});
+  A({via:"Chaminé Ferrugem",local:"Agulhas Negras",cidade:"Itatiaia – RJ",data:"2025-06-26",geral:5,crux:"V",E:"E3",D:"D2",ext:260,enf:7,alt:2791,prot:"movel",cordada:["Parceiro de exemplo"],lider:"alternei",estilo:"avista"});
+  T({nome:"Travessia Petrópolis x Teresópolis",cume:"Pedra do Sino",cidade:"Petrópolis – RJ",data:"2023-06-18",dias:3,km:23,up:1990,down:1880,h:11,alt:2263,cls:"PS",perfil:makeProfile(1050,2263,48,11,2)});
+  T({nome:"Pico da Bandeira pela Tronqueira",cume:"Pico da Bandeira",cidade:"Alto Caparaó – MG",data:"2025-06-08",dias:1,km:18,up:1000,down:1000,h:7.5,alt:2891,cls:"P",perfil:makeProfile(1970,2891,48,19,1)});
+  T({nome:"Trilha da Pedra da Gávea",cume:"Pedra da Gávea",cidade:"Rio de Janeiro – RJ",data:"2024-03-14",dias:1,km:5,up:750,down:750,h:5,alt:844,cls:"MS",perfil:makeProfile(100,844,48,7,1),notas:"Exemplo: classe elevada pela Carrasqueira (agravante FEMERJ)."});
+  state.voluntario.push({id:nextId(),txt:"Exemplo: mutirão de manejo de trilha (2025)",exemplo:true});
+}
+function hasSamples(){return state&&(state.ascents.some(a=>a.exemplo)||state.treks.some(t=>t.exemplo)||state.voluntario.some(v=>v.exemplo))}
+function removeSamples(){state.ascents=state.ascents.filter(a=>!a.exemplo);state.treks=state.treks.filter(t=>!t.exemplo);state.voluntario=state.voluntario.filter(v=>!v.exemplo);save();refreshLists();route();toast("Exemplos removidos")}
+
+/* ================= avaliação dos requisitos ================= */
+function allocate(items,buckets,elig){
+  const fill={};buckets.forEach(b=>fill[b.id]=[]);const where=new Map();
+  if(state.overlap){
+    for(const it of items){const ids=elig(it);ids.forEach(id=>{if(fill[id].length<buckets.find(b=>b.id===id).need)fill[id].push(it)});where.set(it.id,ids.filter(id=>fill[id].includes(it)))}
+  }else{
+    const sorted=[...items].sort((x,y)=>elig(x).length-elig(y).length);
+    for(const it of sorted){
+      const open=buckets.filter(b=>elig(it).includes(b.id)&&fill[b.id].length<b.need).sort((p,q)=>(q.need-fill[q.id].length)/q.need-(p.need-fill[p.id].length)/p.need);
+      if(open.length){fill[open[0].id].push(it);where.set(it.id,[open[0].id])}else where.set(it.id,[]);
+    }
+  }
+  return {fill,where};
+}
+const slotsRecent=(fill,buckets)=>buckets.reduce((s,b)=>s+Math.min(b.need,fill[b.id].filter(x=>recentYear(x.data)).length),0);
+function evalVias(){
+  const sorted=[...state.ascents].sort((x,y)=>x.data.localeCompare(y.data));
+  const status=new Map(),seen=new Set(),valid=[];
+  for(const a of sorted){
+    let reason=null;const k=keyVia(a);
+    if(a.guiaContratado)reason="Com guia contratado";
+    else if(a.lider==="segui")reason="Não guiada";
+    else if(a.lider==="alternei")reason="Guiada em alternância";
+    else if(a.estilo==="nao")reason="Não encadenada";
+    else if(seen.has(k))reason="Repetição da mesma via";
+    if(a.lider==="guiei"&&!a.guiaContratado&&a.estilo!=="nao")seen.add(k);
+    if(!reason&&!BUCKETS.some(b=>b.test(a)))reason="Abaixo do mínimo de grau ou extensão";
+    if(!reason)valid.push(a);
+    status.set(a.id,{reason,buckets:[]});
+  }
+  const {fill,where}=allocate(valid,BUCKETS,a=>BUCKETS.filter(b=>b.test(a)).map(b=>b.id));
+  valid.forEach(a=>{const w=where.get(a.id)||[];status.get(a.id).buckets=w;if(!w.length)status.get(a.id).reason="Excedente (faixas completas)"});
+  const counted=valid.filter(a=>status.get(a.id).buckets.length);
+  const lead=a=>a.lider==="guiei"&&!a.guiaContratado;
+  return {status,fill,counted,movel:counted.filter(a=>a.prot!=="fixa"),recent:slotsRecent(fill,BUCKETS),
+    vi:sorted.filter(a=>lead(a)&&a.estilo==="avista"&&ci(a.crux)>=ci("VI")),
+    viia:sorted.filter(a=>lead(a)&&a.estilo!=="nao"&&ci(a.crux)>=ci("VIIa")&&(a.estilo!=="trabalhada"||a.tentativas<=3)),
+    viiaFail:sorted.filter(a=>lead(a)&&ci(a.crux)>=ci("VIIa")&&a.estilo==="trabalhada"&&a.tentativas>3)};
+}
+function evalTreks(){
+  const sorted=[...state.treks].sort((x,y)=>x.data.localeCompare(y.data));
+  const status=new Map(),seen=new Set(),valid=[];
+  for(const t of sorted){
+    let reason=null;const k=keyTrek(t);
+    if(t.guia)reason="Com guia contratado";else if(seen.has(k))reason="Repetição da mesma trilha";
+    if(!t.guia)seen.add(k);
+    if(!reason&&!TBUCKETS.some(b=>b.test(t)))reason="Abaixo de Pesada";
+    if(!reason)valid.push(t);
+    status.set(t.id,{reason,buckets:[]});
+  }
+  const {fill,where}=allocate(valid,TBUCKETS,t=>TBUCKETS.filter(b=>b.test(t)).map(b=>b.id));
+  valid.forEach(t=>{const w=where.get(t.id)||[];status.get(t.id).buckets=w;if(!w.length)status.get(t.id).reason="Excedente (faixas completas)"});
+  return {status,fill,recent:slotsRecent(fill,TBUCKETS)};
+}
+function yearsSince(d){if(!d)return null;const t=new Date(d+"T12:00:00");let y=TODAY.getFullYear()-t.getFullYear();if(TODAY.getMonth()<t.getMonth()||(TODAY.getMonth()===t.getMonth()&&TODAY.getDate()<t.getDate()))y--;return y}
+function buildReqs(ev,et){
+  const R=[];const add=(group,o)=>R.push(Object.assign({group},o));
+  const age=yearsSince(state.profile.nascimento),exp=yearsSince(state.profile.inicio);
+  add("Perfil",{t:"Idade mínima de 21 anos",have:age==null?0:Math.min(age,21),need:21,count:age==null?"—":`${age} anos`,hint:age==null?"Informe a data de nascimento em Perfil e backup.":"Pela data de nascimento do seu perfil."});
+  add("Perfil",{t:"5 anos de experiência comprovada em montanhismo",have:exp==null?0:Math.min(Math.max(exp,0),5),need:5,count:exp==null?"—":`${exp} anos`,hint:exp==null?"Informe quando começou em Perfil e backup.":`Desde ${fmtDate(state.profile.inicio)}.`});
+  add("Graduação mínima",{t:"Guiar VI à vista",have:Math.min(ev.vi.length,1),need:1,count:ev.vi.length?"feito":"0/1",list:ev.vi,hint:ev.vi.length?`Primeira vez: ${ev.vi[0].via}, ${fmtDate(ev.vi[0].data)}.`:"Lance de VI ou mais, guiado, sem quedas nem ensaio."});
+  add("Graduação mínima",{t:"Guiar VIIa trabalhado (até 3 tentativas)",have:Math.min(ev.viia.length,1),need:1,count:ev.viia.length?"feito":"0/1",list:ev.viia,
+    hint:ev.viia.length?`Primeira vez: ${ev.viia[0].via}, ${fmtDate(ev.viia[0].data)}.`:"Lance de VIIa ou mais encadenado em até 3 tentativas.",
+    warn:ev.viiaFail.length?`${ev.viiaFail.map(a=>a.via).join(", ")} não vale: mais de 3 tentativas.`:null});
+  for(const b of [...BUCKETS].reverse()){const n=ev.fill[b.id].length;add("Vias guiadas",{t:b.label,have:n,need:b.need,count:`${n}/${b.need}`,list:ev.fill[b.id],hint:n>=b.need?"Faixa completa.":`Faltam ${b.need-n}.`})}
+  add("Vias guiadas",{t:"15 das vias acima com alguma proteção móvel obrigatória",have:Math.min(ev.movel.length,15),need:15,count:`${ev.movel.length}/15`,list:ev.movel,hint:"Vias distintas com proteção mista ou só móvel."});
+  add("Vias guiadas",{t:`30% das vias exigidas feitas de ${YEAR-3} a ${YEAR}`,have:Math.min(ev.recent,9),need:9,count:`${ev.recent}/9`,hint:"Vagas preenchidas por vias recentes. 30% de 30 = 9."});
+  const reqC=state.goal==="mon"?["CAR-2","WAFA","CONAM"]:["CAR-2","WAFA"];
+  for(const id of reqC){const s=courseStatus(id);add("Cursos e voluntariado",{t:COURSES[id].n,have:s.ok?1:0,need:1,course:s,hint:s.hint})}
+  add("Cursos e voluntariado",{t:"5 trabalhos voluntários no montanhismo",have:Math.min(state.voluntario.length,5),need:5,count:`${state.voluntario.length}/5`,hint:"Troca de proteções fixas, manejo de trilhas, bases de vias ou áreas de visitação. Registre em Perfil e backup."});
+  if(state.goal==="mon"){
+    for(const b of TBUCKETS){const n=et.fill[b.id].length;add("Caminhadas",{t:b.label,have:n,need:b.need,count:`${n}/${b.need}`,trek:et.fill[b.id],hint:n>=b.need?"Faixa completa.":`Faltam ${b.need-n}. Trilhas distintas, sem guia contratado.`})}
+    add("Caminhadas",{t:`30% das caminhadas exigidas feitas de ${YEAR-3} a ${YEAR}`,have:Math.min(et.recent,8),need:8,count:`${et.recent}/8`,hint:"30% de 24 caminhadas, arredondado para cima = 8."});
+  }
+  return R;
+}
+
+/* ================= roadmap ================= */
+function renderRoadmap(){
+  const ev=evalVias(),et=evalTreks(),R=buildReqs(ev,et);
+  const pct=Math.round(R.reduce((s,r)=>s+Math.min(r.have/r.need,1),0)/R.length*100);
+  const done=R.filter(r=>r.have>=r.need).length,C=2*Math.PI*56,isMon=state.goal==="mon";
+  $("ring").innerHTML=`<svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="56" fill="none" stroke="var(--sunk)" stroke-width="12"/><circle cx="66" cy="66" r="56" fill="none" stroke="var(--rope)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}"/></svg><div class="val"><div><b>${pct}%</b><br><span>do caminho</span></div></div>`;
+  $("goalTitle").textContent=isMon?"Guia de Montanha":"Guia de Escalada";
+  $("goalText").textContent=state.ascents.length||state.treks.length
+    ?`${done} de ${R.length} requisitos cumpridos. ${ev.counted.length} via${ev.counted.length===1?"":"s"} distinta${ev.counted.length===1?"":"s"} já entra${ev.counted.length===1?"":"m"} no currículo${state.overlap?", cada uma em todas as faixas que atende":""}.${isMon?` ${et.fill.tp.length} caminhadas pesadas e ${et.fill.tep.length} extra pesadas contam.`:""}`
+    :"Comece registrando suas vias e trilhas em + Registrar. O roadmap se atualiza sozinho.";
+  $("goalNote").hidden=!isMon;
+  $("g-esc").setAttribute("aria-pressed",!isMon);$("g-mon").setAttribute("aria-pressed",isMon);
+  const groups=[...new Set(R.map(r=>r.group))];
+  $("reqs").innerHTML=groups.map(g=>{const it=R.filter(r=>r.group===g);return `<div class="reqgroup"><h3>${esc(g)} <span>${it.filter(r=>r.have>=r.need).length}/${it.length} cumpridos</span></h3><div class="reqs">${it.map(reqCard).join("")}</div></div>`}).join("");
+  const steps=[["Base: requisitos e cursos","Idade, experiência, vias, cursos válidos e voluntariado."],["Formulário de adesão","Currículo no modelo ABGM, certificados anexos e taxa de análise."],["Análise curricular","Prazo de 30 dias."],["Etapa de qualificação","Concluir em até 12 meses."],["Exame de homologação","Avaliação teórica e prática."],["Guia homologado","Anuidade e renovação a cada 5 anos, com 30% das atividades no período."]];
+  $("steps").innerHTML=steps.map(([t,d],i)=>`<li class="${i===0?"now":""}${i===5?" summit":""}"><span class="st">${i===5?"▲":"P"+(i+1)}</span><b>${esc(t)}</b><span>${esc(d)}</span></li>`).join("");
+}
+function reqCard(r){
+  const p=Math.min(r.have/r.need,1),done=p>=1;
+  let pill=done?`<span class="pill ok">Cumprido</span>`:p>0?`<span class="pill prog">Em progresso</span>`:`<span class="pill todo">Pendente</span>`;
+  if(r.course)pill=`<span class="pill ${{ok:"ok",warn:"warn",bad:"bad"}[r.course.st]||"todo"}">${esc(r.course.label)}</span>`;
+  let extra="";
+  if(r.list&&r.list.length)extra+=`<details class="list"><summary>Ver ${r.list.length} via${r.list.length>1?"s":""}</summary><ul>${r.list.map(a=>`<li>${esc(a.via)} · <span class="mono">${a.geral}º ${esc(a.crux)} · ${a.ext} m</span> · ${a.data.slice(0,4)}</li>`).join("")}</ul></details>`;
+  if(r.trek&&r.trek.length)extra+=`<details class="list"><summary>Ver ${r.trek.length} caminhada${r.trek.length>1?"s":""}</summary><ul>${r.trek.map(t=>`<li>${esc(t.nome)} · ${esc(CLASSES[clsIdx(t.cls)].n)} · ${t.data.slice(0,4)}</li>`).join("")}</ul></details>`;
+  if(r.warn)extra+=`<span class="pill warn free">${esc(r.warn)}</span>`;
+  return `<div class="card req ${done?"done":""}"><div class="top"><h4>${esc(r.t)}</h4>${pill}</div><div class="meter" role="progressbar" aria-label="${esc(r.t)}" aria-valuenow="${Math.round(p*100)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p*100}%"></i></div><div class="top"><p class="hint">${esc(r.hint||"")}</p>${r.count?`<span class="count">${esc(r.count)}</span>`:""}</div>${extra}</div>`;
+}
+
+/* ================= vias ================= */
+const LIDER={guiei:"Guiei",alternei:"Alternamos",segui:"Segundo"},ESTILO={avista:"À vista",flash:"Flash",trabalhada:"Trabalhada",nao:"Não encadenada"};
+const PROT={fixa:"Proteção fixa",mista:"Proteção mista",movel:"Proteção móvel"},TIPO={tradicional:"Tradicional",esportiva:"Esportiva",bigwall:"Big wall"};
+const gradeStr=a=>[`${a.geral}º`,a.crux,a.E,a.D].filter(Boolean).join(" ");
+const bShort=id=>(BUCKETS.find(b=>b.id===id)||TBUCKETS.find(b=>b.id===id)).short;
+let pendingDel=null;
+function ladder(a){const n=Math.max(1,Math.min(a.enf||1,10));let h="";for(let i=0;i<n;i++){const y=n===1?27:54-i*(54/(n-1));h+=`<i class="${i===n-1?"sum":""}" style="top:${y}px"></i>`}return `<div class="ladder" aria-hidden="true">${h}</div>`}
+const statBox=list=>list.map(([b,s])=>`<div class="card stat"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+function actions(kind,id,label){
+  if(pendingDel===kind+":"+id)return `<div class="confirmbar"><span>Excluir ${label}?</span><button type="button" class="btn small" data-delno="1">Cancelar</button><button type="button" class="btn small danger" data-delyes="${kind}:${id}">Excluir</button></div>`;
+  return `<div class="act"><button type="button" class="btn small" data-edit="${kind}:${id}">Editar</button><button type="button" class="btn small" data-del="${kind}:${id}">Excluir</button></div>`;
+}
+function renderVias(){
+  const ev=evalVias(),all=state.ascents;
+  const metros=all.reduce((s,a)=>s+(+a.ext||0),0);
+  const conf=all.filter(a=>a.conf==="confirmada").length;
+  $("viaStats").innerHTML=statBox([[all.length,"ascensões registradas"],[nf(metros)+" m","de parede escalados"],[ev.counted.length,"vias distintas contam para a ABGM"],[`${conf}/${all.length}`,"confirmadas pelo parceiro"]]);
+  if(!all.length){$("ascents").innerHTML=`<div class="empty">Nenhuma via registrada ainda.<br><a class="btn primary" href="#registrar" data-reg="via">Registrar a primeira via</a></div>`;return}
+  const q=norm($("q").value),ft=$("fTipo").value,fc=$("fConta").value;
+  const rows=[...all].sort((x,y)=>y.data.localeCompare(x.data)).filter(a=>{const st=ev.status.get(a.id);if(ft&&a.tipo!==ft)return false;if(fc==="sim"&&!st.buckets.length)return false;if(fc==="nao"&&st.buckets.length)return false;if(q&&!norm([a.via,a.local,a.cidade,...a.cordada].join(" ")).includes(q))return false;return true});
+  if(!rows.length){$("ascents").innerHTML=`<div class="empty">Nenhuma via com esses filtros.</div>`;return}
+  $("ascents").innerHTML=rows.map(a=>{
+    const st=ev.status.get(a.id);
+    const conta=st.buckets.length?`<span class="pill ok">Conta · ${st.buckets.map(bShort).join(" + ")}</span>`:`<span class="pill ${st.reason&&st.reason.startsWith("Repeti")?"warn":"todo"}">Não conta · ${esc(st.reason)}</span>`;
+    let confTag="";
+    if(a.conf==="confirmada")confTag=`<span class="tag okc">Confirmada pelo parceiro</span>`;
+    else if(a.conf==="pendente")confTag=`<span class="tag pend">Confirmação pendente</span><button type="button" class="btn small link" data-confok="${a.id}">Marcar como confirmada</button>`;
+    else if(a.cordada.length&&!a.guiaContratado)confTag=`<button type="button" class="btn small" data-conf="${a.id}">Pedir confirmação</button>`;
+    const nFotos=(a.fotos||[]).length+(a.fotosEx||0);
+    return `<article class="card item">${ladder(a)}
+      <div style="min-width:0"><h3>${esc(a.via)}</h3><div class="where">${esc(a.local)}${a.cidade?" · "+esc(a.cidade):""}</div>
+        <div class="facts"><span><em>Extensão</em> <b class="mono">${nf(a.ext)} m</b></span><span><em>Enfiadas</em> <b class="mono">${a.enf||"—"}</b></span><span><em>Cume</em> <b class="mono">${a.alt?nf(a.alt)+" m":"—"}</b></span><span><em>Cordada</em> ${esc(a.cordada.join(", ")||"—")}</span></div>
+        <div class="tags"><span class="tag">${LIDER[a.lider]}</span><span class="tag">${ESTILO[a.estilo]}${a.estilo==="trabalhada"?` · ${a.tentativas} tent.`:""}</span><span class="tag">${PROT[a.prot]}</span><span class="tag">${TIPO[a.tipo]}</span>${nFotos?`<span class="tag">${nFotos} foto${nFotos>1?"s":""}</span>`:""}${confTag}${a.exemplo?`<span class="tag ex">Exemplo</span>`:""}</div>
+        ${(a.fotos||[]).length?`<div class="thumbs">${a.fotos.map(f=>`<img data-file="${esc(f.id)}" alt="${esc(f.name)}" loading="lazy">`).join("")}</div>`:""}
+        ${a.notas?`<p class="muted" style="margin:8px 0 0;font-size:13px">${esc(a.notas)}</p>`:""}
+      </div>
+      <div class="right"><span class="grade">${esc(gradeStr(a))}</span><span class="date">${fmtDate(a.data)}</span>${conta}${actions("via",a.id,"esta via")}</div></article>`}).join("");
+  hydrateImages($("ascents"));
+}
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,a");if(!t)return;
+  if(t.dataset.conf){
+    const a=state.ascents.find(x=>x.id===+t.dataset.conf);
+    const msg=`Oi! Pode me confirmar que escalamos juntos a via ${a.via} (${a.local}) em ${fmtDate(a.data)}? Estou registrando no meu currículo para a homologação ABGM.`;
+    let ok=false;
+    if(navigator.share){try{await navigator.share({text:msg});ok=true}catch(err){if(err.name==="AbortError")return}}
+    if(!ok){try{await navigator.clipboard.writeText(msg);ok=true}catch(_){}}
+    a.conf="pendente";save();renderVias();toast(ok?"Pedido pronto para enviar ao parceiro":"Marcado como pendente");
+  }
+  if(t.dataset.confok){const a=state.ascents.find(x=>x.id===+t.dataset.confok);a.conf="confirmada";save();renderVias();toast("Marcada como confirmada")}
+  if(t.dataset.del){pendingDel=t.dataset.del;rerender()}
+  if(t.dataset.delno){pendingDel=null;rerender()}
+  if(t.dataset.delyes){
+    const [kind,id]=t.dataset.delyes.split(":");const list=kind==="via"?state.ascents:state.treks;const i=list.findIndex(x=>x.id===+id);
+    if(i>=0){const [it]=list.splice(i,1);await removeFiles(it.fotos);}
+    pendingDel=null;save();refreshLists();rerender();toast(kind==="via"?"Via excluída":"Caminhada excluída");
+  }
+  if(t.dataset.edit){const [kind,id]=t.dataset.edit.split(":");startEdit(kind,+id)}
+  if(t.dataset.reg){if(editing)stopEdit(true);setReg(t.dataset.reg)}
+});
+
+/* ================= trekking ================= */
+function profileSvg(p,w=180,h=48){
+  if(!p||p.length<2)return"";
+  const mn=Math.min(...p),mx=Math.max(...p),r=mx-mn||1,pad=4;
+  const pts=p.map((v,i)=>[pad+i*(w-2*pad)/(p.length-1),h-pad-(v-mn)/r*(h-2*pad)]);
+  const line=pts.map(q=>q.map(n=>n.toFixed(1)).join(",")).join(" "),top=pts[p.indexOf(mx)];
+  return `<svg class="profile" viewBox="0 0 ${w} ${h}" role="img" aria-label="Perfil de altitude, de ${nf(mn)} a ${nf(mx)} m"><polygon points="${pad},${h-pad} ${line} ${w-pad},${h-pad}" fill="var(--rope-soft)"/><polyline points="${line}" fill="none" stroke="var(--rope)" stroke-width="2" stroke-linejoin="round"/><circle cx="${top[0].toFixed(1)}" cy="${top[1].toFixed(1)}" r="3.5" fill="var(--sling)" stroke="var(--surface)" stroke-width="1.5"/></svg>`;
+}
+function renderTrekking(){
+  const et=evalTreks(),all=state.treks;
+  const km=all.reduce((s,t)=>s+(+t.km||0),0),up=all.reduce((s,t)=>s+(+t.up||0),0),dias=all.reduce((s,t)=>s+(+t.dias||1),0);
+  $("trekStats").innerHTML=statBox([[all.length,"caminhadas registradas"],[nf(km)+" km","percorridos"],[nf(up)+" m","de desnível positivo"],[dias,"dias na trilha"]]);
+  if(!all.length){$("treks").innerHTML=`<div class="empty">Nenhuma caminhada ainda. Importe um GPX ou registre à mão.<br><a class="btn primary" href="#registrar" data-reg="trek">Registrar caminhada</a></div>`;return}
+  $("treks").innerHTML=[...all].sort((x,y)=>y.data.localeCompare(x.data)).map(t=>{
+    const st=et.status.get(t.id),c=CLASSES[clsIdx(t.cls)];
+    const conta=st.buckets.length?`<span class="pill ok">Conta · ${st.buckets.map(bShort).join(" + ")}</span>`:`<span class="pill ${st.reason.startsWith("Repeti")?"warn":"todo"}">Não conta · ${esc(st.reason)}</span>`;
+    return `<article class="card item trek"><div style="min-width:0"><h3>${esc(t.nome)}</h3><div class="where">${esc(t.cume||"")}${t.cidade?" · "+esc(t.cidade):""}</div>
+      <div class="facts"><span><em>Distância</em> <b class="mono">${nf(t.km,1)} km</b></span><span><em>Desnível</em> <b class="mono">+${nf(t.up)} / −${nf(t.down)} m</b></span><span><em>Duração</em> <b class="mono">${t.h?nf(t.h,1)+" h":"—"}</b></span><span><em>Alt. máx.</em> <b class="mono">${t.alt?nf(t.alt)+" m":"—"}</b></span><span><em>Dias</em> <b class="mono">${t.dias||1}</b></span></div>
+      <div class="tags"><span class="tag">${t.fonte==="GPX"?"Track importado":"Registro manual"}</span>${t.longo?`<span class="tag">Longo curso</span>`:""}${t.exemplo?`<span class="tag ex">Exemplo</span>`:""}</div>
+      ${t.notas?`<p class="muted" style="margin:8px 0 0;font-size:13px">${esc(t.notas)}</p>`:""}</div>
+      <div class="right"><span class="cls">${esc(c.n)}</span>${profileSvg(t.perfil)}<span class="date">${fmtDate(t.data)}</span>${conta}${actions("trek",t.id,"esta caminhada")}</div></article>`}).join("");
+}
+
+/* ================= montanhas ================= */
+function mountains(){
+  const m=new Map();
+  const touch=(name,cidade,alt,data,kind)=>{if(!name)return;const k=norm(name),cat=peakBy(name);
+    const e=m.get(k)||{n:name,cidade:cidade||(cat?cat.c:""),alt:0,vias:0,trilhas:0,first:data,last:data};
+    e.alt=Math.max(e.alt,+alt||0,e.alt?0:(cat?cat.a:0));if(!e.cidade&&cat)e.cidade=cat.c;
+    e[kind]++;if(data<e.first)e.first=data;if(data>e.last)e.last=data;m.set(k,e)};
+  state.ascents.forEach(a=>touch(a.local,a.cidade,a.alt,a.data,"vias"));
+  state.treks.forEach(t=>touch(t.cume||t.nome,t.cidade,t.alt,t.data,"trilhas"));
+  return [...m.values()].sort((x,y)=>y.alt-x.alt);
+}
+function renderMontanhas(){
+  const ms=mountains(),top=ms.filter(p=>p.alt>0).slice(0,10);
+  if(!top.length){$("skyline").innerHTML=`<div class="empty">Seus cumes aparecem aqui quando você registrar vias ou trilhas com altitude.</div>`;$("mtTable").innerHTML="";return}
+  const W=760,H=250,padL=44,padB=46,padT=14,maxA=Math.ceil(top[0].alt/1000)*1000;
+  const y=v=>H-padB-(v/maxA)*(H-padB-padT),slot=(W-padL-10)/top.length;
+  let g="";for(let v=0;v<=maxA;v+=1000)g+=`<line class="grid" x1="${padL}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}"/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end">${nf(v)}</text>`;
+  const peaks=top.map((p,i)=>{const cx=padL+slot*i+slot/2,hw=Math.min(slot*.62,60),uf=(p.cidade.split("–")[1]||"").trim();
+    return `<g data-tip="${esc(p.n)} · ${nf(p.alt)} m · ${p.vias} via${p.vias===1?"":"s"}, ${p.trilhas} trilha${p.trilhas===1?"":"s"}"><polygon class="peak${i===0?" top":""}" points="${cx-hw},${y(0)} ${cx},${y(p.alt)} ${cx+hw},${y(0)}"/><text class="lbl" x="${cx}" y="${y(p.alt)-5}" text-anchor="middle">${nf(p.alt)}</text><text x="${cx}" y="${H-padB+(i%2?30:16)}" text-anchor="middle">${esc(p.n.length>16?p.n.slice(0,15)+"…":p.n)}${uf?" · "+esc(uf):""}</text></g>`}).join("");
+  $("skyline").innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" style="min-width:560px" role="img" aria-label="Altitude dos cumes mais altos visitados"><text x="${padL-6}" y="${padT-2}" text-anchor="end">m</text>${g}${peaks}</svg>`;
+  $("mtTable").innerHTML=`<thead><tr><th>Montanha</th><th>Cidade – UF</th><th class="num">Altitude</th><th class="num">Vias</th><th class="num">Trilhas</th><th>Primeira visita</th><th>Última</th></tr></thead><tbody>${ms.map(p=>`<tr><td><b>${esc(p.n)}</b></td><td>${esc(p.cidade)}</td><td class="num">${p.alt?nf(p.alt)+" m":"—"}</td><td class="num">${p.vias}</td><td class="num">${p.trilhas}</td><td class="mono">${fmtDate(p.first)}</td><td class="mono">${fmtDate(p.last)}</td></tr>`).join("")}</tbody>`;
+}
+
+/* ================= estatísticas ================= */
+function vbars(data,unit,dec=0){
+  if(!data.length)return `<div class="empty">Sem dados ainda.</div>`;
+  const W=420,H=200,pL=44,pB=26,pT=16,mx=Math.max(...data.map(d=>d[1]))||1;
+  const step=Math.pow(10,Math.floor(Math.log10(mx)));const nice=[1,2,2.5,5,10].map(s=>s*step).find(s=>mx/s<=5)||step*10;const top=Math.ceil(mx/nice)*nice;
+  const y=v=>H-pB-(v/top)*(H-pB-pT),bw=(W-pL-8)/data.length;
+  let g="";for(let v=0;v<=top+1e-9;v+=nice)g+=`<line class="grid" x1="${pL}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}"/><text x="${pL-6}" y="${y(v)+4}" text-anchor="end">${nf(v)}</text>`;
+  const bars=data.map(([k,v],i)=>{const x=pL+i*bw+bw*.18,w=bw*.64,yy=y(v),h=y(0)-yy,r=Math.min(4,w/2,h);
+    const path=h>0?`M${x},${y(0)} V${yy+r} Q${x},${yy} ${x+r},${yy} H${x+w-r} Q${x+w},${yy} ${x+w},${yy+r} V${y(0)} Z`:"";
+    return `<g data-tip="${k}: ${nf(v,dec)} ${unit}"><rect x="${pL+i*bw}" y="${pT}" width="${bw}" height="${H-pB-pT}" fill="transparent"/><path class="bar" d="${path}"/><text x="${x+w/2}" y="${H-pB+16}" text-anchor="middle">${k}</text></g>`}).join("");
+  const best=data.reduce((m,d)=>d[1]>m[1]?d:m);
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfico de barras por ano">${g}${bars}</svg><details class="list" style="margin-top:6px"><summary>Ver tabela</summary><table class="t"><tbody>${data.map(([k,v])=>`<tr><td>${k}</td><td class="num">${nf(v,dec)} ${unit}</td></tr>`).join("")}</tbody></table></details><p class="muted" style="font-size:12px;margin:6px 0 0">Melhor ano: ${best[0]}, com ${nf(best[1],dec)} ${unit}.</p>`;
+}
+function byYear(list,f){const m={};list.forEach(x=>{const y=x.data.slice(0,4);m[y]=(m[y]||0)+f(x)});const ys=Object.keys(m).sort();if(!ys.length)return[];const out=[];for(let y=+ys[0];y<=+ys[ys.length-1];y++)out.push([String(y),m[y]||0]);return out}
+function hbars(rows,unitS,unitP,labelW=64){const mx=Math.max(...rows.map(r=>r[1]),1);return `<div class="hbars">${rows.map(([k,v])=>`<div class="hb" style="grid-template-columns:${labelW}px minmax(0,1fr) 40px" data-tip="${esc(k)}: ${v} ${v===1?unitS:unitP}"><span class="${labelW===64?"mono":""}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span class="tr"><i style="width:${v/mx*100}%"></i></span><span class="n">${v}</span></div>`).join("")}</div>`}
+function renderEstatisticas(){
+  $("chMetros").innerHTML=vbars(byYear(state.ascents.filter(a=>a.estilo!=="nao"),a=>+a.ext||0),"m");
+  $("chKm").innerHTML=vbars(byYear(state.treks,t=>+t.km||0),"km",1);
+  const seen=new Map();state.ascents.filter(a=>a.lider==="guiei"&&!a.guiaContratado&&a.estilo!=="nao").forEach(a=>{const k=keyVia(a);if(!seen.has(k)||ci(a.crux)>ci(seen.get(k).crux))seen.set(k,a)});
+  const cnt={};[...seen.values()].forEach(a=>cnt[a.crux]=(cnt[a.crux]||0)+1);
+  const grades=CRUX.filter(c=>cnt[c]).reverse();
+  $("chPir").innerHTML=grades.length?hbars(grades.map(g=>[g,cnt[g]]),"via","vias"):`<div class="empty">Sem vias guiadas.</div>`;
+  const pc={};state.ascents.forEach(a=>a.cordada.forEach(p=>{if(norm(p)!=="guia contratado")pc[p]=(pc[p]||0)+1}));
+  const pr=Object.entries(pc).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  $("chParc").innerHTML=pr.length?hbars(pr,"via","vias",110):`<div class="empty">Sem parceiros registrados.</div>`;
+  const uf={};[...state.ascents.map(a=>a.cidade),...state.treks.map(t=>t.cidade)].forEach(c=>{const u=(String(c||"").split("–")[1]||"").trim();if(u)uf[u]=(uf[u]||0)+1});
+  const ufs=Object.entries(uf).sort((a,b)=>b[1]-a[1]);
+  $("chUF").innerHTML=ufs.length?ufs.map(([u,n])=>`<span class="tag"><b>${esc(u)}</b> · ${n} atividade${n>1?"s":""}</span>`).join(""):`<span class="muted" style="font-size:13px">Informe “Cidade – UF” nos registros para ver os estados.</span>`;
+}
+
+/* ================= perfil, cursos, backup ================= */
+function renderPerfil(){
+  $("p-nome").value=state.profile.nome||"";$("p-nasc").value=state.profile.nascimento||"";$("p-ini").value=state.profile.inicio||"";$("p-overlap").checked=state.overlap;
+  $("courses").innerHTML=Object.keys(COURSES).map(id=>{const c=state.cursos[id]||{},s=courseStatus(id),R=COURSES[id];
+    const need=id==="CONAM"?"Exigido para Guia de Montanha":"Exigido para Guia de Escalada e de Montanha";
+    return `<div class="card course" data-course="${id}"><div><h4>${esc(R.n)}</h4><div class="req-l">${need} · mínimo ${R.h} h · validade máx. ${R.anos} anos</div><div style="margin-top:6px"><span class="pill ${{ok:"ok",warn:"warn",bad:"bad"}[s.st]||"todo"}">${esc(s.label)}</span> <span class="muted" style="font-size:12px">${esc(s.exp?"até "+s.exp:"")}</span></div></div>
+      <div class="f"><label for="c-${id}-d">Data do curso</label><input id="c-${id}-d" type="date" data-k="data" value="${esc(c.data||"")}"></div>
+      <div class="f"><label for="c-${id}-m">Ministrante</label><input id="c-${id}-m" data-k="ministrante" value="${esc(c.ministrante||"")}"></div>
+      <div class="f"><label for="c-${id}-h">Carga horária (h)</label><input id="c-${id}-h" type="number" min="0" inputmode="numeric" data-k="horas" value="${esc(c.horas||"")}"></div>
+      <div class="f"><label for="c-${id}-f">Certificado</label>${c.cert?`<button type="button" class="btn small" data-cert="${id}">Ver ${esc(c.cert.name.length>18?c.cert.name.slice(0,17)+"…":c.cert.name)}</button>`:""}<input id="c-${id}-f" type="file" data-certin="${id}" accept="image/*,application/pdf"></div></div>`}).join("");
+  $("volList").innerHTML=state.voluntario.length?state.voluntario.map(v=>`<li><span>${esc(v.txt)}${v.exemplo?` <span class="tag ex">Exemplo</span>`:""}</span><button type="button" class="btn small" data-voldel="${v.id}">Remover</button></li>`).join(""):`<li class="muted">Nenhum registrado.</li>`;
+  const last=state.ultimoBackup;
+  $("bkStatus").innerHTML=`${store.mem?"<b>Atenção:</b> este navegador não está salvando. ":""}Último backup: <b>${last?fmtDate(last)+(state.ultimoBackupTipo?` (${state.ultimoBackupTipo})`:""):"nunca"}</b>. ${state.ascents.length} vias, ${state.treks.length} caminhadas registradas.`;
+  $("exRemove").hidden=!hasSamples();
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  $("appInfo").textContent=`Livro de Cume ${APP_VERSION} · ${standalone?"instalado como app":"aberto no navegador"} · ${location.protocol==="file:"?"arquivo local (instale a partir do link para usar no celular)":"funciona offline"}.`;
+  renderSpace();
+}
+async function measure(){
+  const files=await store.allFiles().catch(()=>[]);
+  const certIds=new Set(Object.values(state.cursos).map(c=>c&&c.cert&&c.cert.id).filter(Boolean));
+  let foto=0,cert=0,nf_=0;for(const [id,r] of files){const s=(r.blob&&r.blob.size)||0;if(certIds.has(id))cert+=s;else{foto+=s;nf_++}}
+  const data=new Blob([JSON.stringify(state)]).size;
+  return {foto,cert,data,nFotos:nf_,total:foto+cert+data};
+}
+async function renderSpace(){
+  const m=await measure();let est=null;
+  try{if(navigator.storage&&navigator.storage.estimate)est=await navigator.storage.estimate()}catch(_){}
+  const app=115*1024,tot=m.total+app,pct=v=>Math.max(v>0?2:0,v/Math.max(tot,1)*100);
+  $("bkLightSize").textContent=`Só os registros, sem fotos nem certificados (cerca de ${fmtBytes(m.data+300)}). Dá para mandar por WhatsApp ou e-mail.`;
+  $("bkFullSize").textContent=`Registros, fotos e certificados (cerca de ${fmtBytes(Math.round((m.foto+m.cert)*1.37)+m.data)}). Use para trocar de celular.`;
+  $("spaceBox").innerHTML=`<p>O Livro de Cume ocupa <b>${fmtBytes(tot)}</b> neste aparelho.</p>
+    <div class="spacebar" role="img" aria-label="Divisão do espaço usado"><i class="s-data" style="width:${pct(m.data+app)}%"></i><i class="s-foto" style="width:${pct(m.foto)}%"></i><i class="s-cert" style="width:${pct(m.cert)}%"></i></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>App e registros · ${fmtBytes(m.data+app)}</span><span><i style="background:var(--rope)"></i>${m.nFotos} foto${m.nFotos===1?"":"s"} · ${fmtBytes(m.foto)}</span><span><i style="background:var(--sling)"></i>Certificados · ${fmtBytes(m.cert)}</span></div>
+    <p class="muted" style="font-size:13px">As fotos são reduzidas para no máximo ${MAX_PX} px ao anexar, cerca de 250 KB cada.${est&&est.quota?` Espaço que o sistema reserva para o app: ${fmtBytes(est.quota)}.`:""}</p>`;
+}
+$("courses").addEventListener("change",async e=>{
+  const box=e.target.closest("[data-course]");if(!box)return;const id=box.dataset.course;state.cursos[id]=state.cursos[id]||{};
+  if(e.target.dataset.certin){const f=e.target.files[0];if(!f)return;const old=state.cursos[id].cert;const fid=fileId();
+    const c=await compressImage(f);
+    try{await store.putFile(fid,{name:c.name,type:c.type,blob:c.blob})}catch(_){toast("Não consegui guardar o arquivo");return}
+    if(old)await removeFiles([old]);state.cursos[id].cert={id:fid,name:c.name};save();renderPerfil();toast(`Certificado guardado (${fmtBytes(c.blob.size)})`);return}
+  if(!e.target.dataset.k)return;state.cursos[id][e.target.dataset.k]=e.target.value;save();renderPerfil();toast("Curso atualizado");
+});
+$("courses").addEventListener("click",async e=>{const b=e.target.closest("[data-cert]");if(!b)return;const c=state.cursos[b.dataset.cert];const u=c&&c.cert&&await fileURL(c.cert.id);if(u)window.open(u,"_blank");else toast("Arquivo não encontrado")});
+$("p-nome").addEventListener("change",e=>{state.profile.nome=e.target.value.trim();save();updateBrand()});
+$("p-nasc").addEventListener("change",e=>{state.profile.nascimento=e.target.value;save()});
+$("p-ini").addEventListener("change",e=>{state.profile.inicio=e.target.value;save()});
+$("p-overlap").addEventListener("change",e=>{state.overlap=e.target.checked;save();toast(state.overlap?"Cada via conta em todas as faixas que atende":"Cada via conta em uma faixa só")});
+const addVol=()=>{const v=$("volIn").value.trim();if(!v)return;state.voluntario.push({id:nextId(),txt:v});$("volIn").value="";save();renderPerfil();toast("Trabalho voluntário adicionado")};
+$("volAdd").addEventListener("click",addVol);$("volIn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addVol()}});
+$("volList").addEventListener("click",e=>{const b=e.target.closest("[data-voldel]");if(!b)return;state.voluntario=state.voluntario.filter(v=>v.id!==+b.dataset.voldel);save();renderPerfil()});
+$("exRemove").addEventListener("click",removeSamples);$("exRemoveTop").addEventListener("click",removeSamples);
+$("wipeBtn").addEventListener("click",()=>{$("wipeMsg").hidden=false});
+$("wipeNo").addEventListener("click",()=>{$("wipeMsg").hidden=true});
+$("wipeYes").addEventListener("click",async()=>{await store.clearAll();urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear();state=null;$("wipeMsg").hidden=true;location.hash="inicio";route();toast("Tudo apagado deste aparelho")});
+
+async function saveFile(name,blob){
+  const file=new File([blob],name,{type:blob.type});
+  if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});return true}catch(e){if(e.name==="AbortError")return false}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true;
+}
+const blobToDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
+async function exportBackup(leve){
+  if(!leve)toast("Preparando backup completo…");
+  const enc=[];
+  if(!leve){const files=await store.allFiles();for(const [id,r] of files)enc.push({id,name:r.name,type:r.type,data:await blobToDataURL(r.blob)})}
+  const json=JSON.stringify({app:"livro-de-cume",formato:1,tipo:leve?"leve":"completo",semArquivos:!!leve,versaoApp:APP_VERSION,exportadoEm:new Date().toISOString(),state,files:enc});
+  const nome=norm(state.profile.nome||"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const ok=await saveFile(`livro-de-cume${nome?"-"+nome:""}-${leve?"leve":"completo"}-${todayISO()}.json`,new Blob([json],{type:"application/json"}));
+  if(ok){state.ultimoBackup=todayISO();state.ultimoBackupTipo=leve?"leve":"completo";save();updateBanners();if(!$("v-perfil").hidden)renderPerfil();toast(`Backup ${leve?"leve":"completo"} pronto (${fmtBytes(json.length)}). Guarde num lugar seguro.`)}
+}
+$("bkBtn").addEventListener("click",()=>exportBackup(false));$("bkLight").addEventListener("click",()=>exportBackup(true));$("bkTop").addEventListener("click",()=>exportBackup(true));
+let pendingImport=null;
+async function readBackup(file,msgEl){
+  try{
+    const obj=JSON.parse(await file.text());
+    if(!obj||obj.app!=="livro-de-cume"||!obj.state||!Array.isArray(obj.state.ascents))throw new Error();
+    pendingImport=obj;
+    msgEl.innerHTML=`<span>Backup ${obj.semArquivos?"leve":"completo"} de <b>${esc(obj.state.profile?.nome||"sem nome")}</b>, feito em ${fmtDate(String(obj.exportadoEm||"").slice(0,10))}: ${obj.state.ascents.length} vias, ${(obj.state.treks||[]).length} caminhadas${obj.semArquivos?", sem fotos":""}. ${state?(obj.semArquivos?"Substitui os registros deste aparelho e mantém as fotos que já estão aqui.":"Isso substitui tudo o que está neste aparelho."):""}</span><button type="button" class="btn small" data-impno="1">Cancelar</button><button type="button" class="btn small ${state?"danger":"primary"}" data-impyes="1">${state?"Substituir pelos dados do backup":"Restaurar"}</button>`;
+    msgEl.style.background=state?"":"var(--rope-soft)";msgEl.hidden=false;
+  }catch(_){msgEl.innerHTML=`<span>Este arquivo não é um backup do Livro de Cume.</span><button type="button" class="btn small" data-impno="1">Fechar</button>`;msgEl.hidden=false}
+}
+async function applyImport(){
+  const obj=pendingImport;if(!obj)return;
+  if(!obj.semArquivos){await store.clearAll();urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear()}
+  for(const f of obj.files||[]){try{const blob=await (await fetch(f.data)).blob();await store.putFile(f.id,{name:f.name,type:f.type,blob})}catch(_){}}
+  state=Object.assign(defaultState(),obj.state);await store.set("state",state);pendingImport=null;
+  document.querySelectorAll(".confirmbar").forEach(x=>{if(x.id)x.hidden=true});
+  refreshLists();updateBrand();location.hash="roadmap";route();toast("Backup restaurado");
+}
+$("restoreIn").addEventListener("change",e=>{const f=e.target.files[0];if(f)readBackup(f,$("restoreMsg"));e.target.value=""});
+$("o-restore").addEventListener("change",e=>{const f=e.target.files[0];if(f)readBackup(f,$("o-restoreMsg"));e.target.value=""});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;if(t.dataset.impyes)applyImport();if(t.dataset.impno){pendingImport=null;t.closest(".confirmbar").hidden=true}});
+
+const csvCell=v=>{const s=String(v??"");return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+function buildCSV(){
+  const ev=evalVias(),et=evalTreks();
+  const h1=["Data","Via","Montanha/setor","Cidade – UF","Grau geral","Lance mais difícil","Exposição","Duração","Extensão (m)","Enfiadas","Altitude cume (m)","Proteção","Quem guiou","Estilo","Tentativas","Parceiros de cordada","Confirmação","Faixas CBME","Conta"];
+  const r1=[...state.ascents].sort((a,b)=>a.data.localeCompare(b.data)).map(a=>{const s=ev.status.get(a.id);return [fmtDate(a.data),a.via,a.local,a.cidade,a.geral+"º",a.crux,a.E,a.D,a.ext,a.enf,a.alt,PROT[a.prot],LIDER[a.lider],ESTILO[a.estilo],a.tentativas,a.cordada.join(", "),a.conf,s.buckets.map(bShort).join(" + "),s.buckets.length?"Sim":"Não – "+s.reason]});
+  const h2=["Data","Trilha","Cume","Cidade – UF","Dias","Distância (km)","Desnível + (m)","Desnível − (m)","Duração (h)","Altitude máx. (m)","Classificação FEMERJ","Fonte","Conta"];
+  const r2=[...state.treks].sort((a,b)=>a.data.localeCompare(b.data)).map(t=>{const s=et.status.get(t.id);return [fmtDate(t.data),t.nome,t.cume,t.cidade,t.dias,String(t.km).replace(".",","),t.up,t.down,String(t.h||"").replace(".",","),t.alt,CLASSES[clsIdx(t.cls)].n,t.fonte,s.buckets.length?"Sim – "+s.buckets.map(bShort).join(" + "):"Não – "+s.reason]});
+  const rows=[["CURRÍCULO DE MONTANHISMO",state.profile.nome||""],[],["ESCALADAS"],h1,...r1,[],["CAMINHADAS"],h2,...r2,[],["CURSOS"],["Curso","Data","Ministrante","Carga horária","Situação"],...Object.keys(COURSES).map(id=>{const c=state.cursos[id]||{};return [COURSES[id].n,fmtDate(c.data),c.ministrante||"",c.horas||"",courseStatus(id).label]}),[],["TRABALHO VOLUNTÁRIO"],...state.voluntario.map(v=>[v.txt])];
+  return "﻿"+rows.map(r=>r.map(csvCell).join(";")).join("\r\n");
+}
+const exportCSV=()=>saveFile(`curriculo-montanhismo-${todayISO()}.csv`,new Blob([buildCSV()],{type:"text/csv"})).then(ok=>{if(ok)toast("Currículo exportado")});
+$("exportBtn").addEventListener("click",exportCSV);$("exportBtn2").addEventListener("click",exportCSV);
+
+/* ================= formulários ================= */
+$("i-geral").innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}" ${i===4?"selected":""}>${i+1}º</option>`).join("");
+$("i-crux").innerHTML=CRUX.map(c=>`<option ${c==="VI"?"selected":""}>${c}</option>`).join("");
+$("t-cls").innerHTML=CLASSES.map(c=>`<option value="${c.id}" ${c.id==="M"?"selected":""}>${c.n}</option>`).join("");
+$("i-data").value=todayISO();$("t-data").value=todayISO();
+let editing=null,editFotos=[],importedProfile=null,userTouchedCls=false;
+function refreshLists(){
+  if(!state)return;
+  const vias=[...new Map(state.ascents.map(a=>[keyVia(a),a])).values()];
+  $("dl-vias").innerHTML=vias.map(a=>`<option value="${esc(a.via)}">${esc(a.local)} · ${esc(gradeStr(a))}</option>`).join("");
+  const locais=new Set([...PEAKS.map(p=>p.n),...state.ascents.map(a=>a.local),...state.treks.map(t=>t.cume).filter(Boolean)]);
+  $("dl-locais").innerHTML=[...locais].map(n=>`<option value="${esc(n)}"></option>`).join("");
+}
+$("i-via").addEventListener("change",()=>{
+  if(editing)return;const v=norm($("i-via").value);const prev=[...state.ascents].reverse().find(a=>norm(a.via)===v);if(!prev)return;
+  $("i-local").value=prev.local;$("i-cidade").value=prev.cidade;$("i-tipo").value=prev.tipo;$("i-geral").value=prev.geral;$("i-crux").value=prev.crux;$("i-e").value=prev.E;$("i-d").value=prev.D;
+  $("i-ext").value=prev.ext;$("i-enf").value=prev.enf||"";$("i-alt").value=prev.alt||"";$("i-prot").value=prev.prot;previewVia();toast("Dados da via preenchidos do seu registro anterior");
+});
+const fillFromPeak=(nameId,cityId,altId)=>{const p=peakBy($(nameId).value);if(!p)return;if(!$(cityId).value)$(cityId).value=p.c;if(altId&&!$(altId).value)$(altId).value=p.a};
+$("i-local").addEventListener("change",()=>{fillFromPeak("i-local","i-cidade","i-alt");previewVia()});
+$("t-cume").addEventListener("change",()=>fillFromPeak("t-cume","t-uf",null));
+function viaData(){return {via:$("i-via").value.trim(),local:$("i-local").value.trim(),cidade:$("i-cidade").value.trim(),data:$("i-data").value,tipo:$("i-tipo").value,geral:+$("i-geral").value,crux:$("i-crux").value,E:$("i-e").value,D:$("i-d").value,ext:+$("i-ext").value||0,enf:+$("i-enf").value||0,alt:+$("i-alt").value||0,prot:$("i-prot").value,cordada:$("i-cord").value.split(",").map(s=>s.trim()).filter(Boolean),lider:$("i-lider").value,estilo:$("i-estilo").value,tentativas:Math.max(1,+$("i-tent").value||1),guiaContratado:$("i-guia").checked,notas:$("i-notas").value.trim()}}
+function previewVia(){
+  if(!state)return;const a=viaData();if(!a.ext){$("previewVia").textContent="Preencha a extensão para ver se a via conta para a ABGM.";return}
+  const rep=a.via&&state.ascents.some(x=>keyVia(x)===keyVia(a)&&x.lider==="guiei"&&!x.guiaContratado&&!(editing&&editing.id===x.id));let msg;
+  if(a.guiaContratado)msg="Não conta: escaladas com guia contratado não são aceitas.";
+  else if(a.lider!=="guiei")msg="Não conta: só vias guiadas por você entram no currículo de Guia de Escalada.";
+  else if(a.estilo==="nao")msg="Não conta: a via precisa ser concluída.";
+  else if(rep)msg="Não conta: você já registrou esta via guiada. Repetições não valem.";
+  else{const b=BUCKETS.filter(b=>b.test(a));msg=b.length?`Conta para ${b.map(x=>x.short).join(state.overlap?" + ":" ou ")}${a.prot!=="fixa"?", e soma nas 15 com proteção móvel":""}.`:"Fica na caderneta, mas está abaixo do mínimo de grau ou extensão das faixas."}
+  $("previewVia").textContent=`${gradeStr(a)} · ${a.ext} m — ${msg}`;
+}
+function renderFotosAtuais(){$("fotosAtuaisBox").hidden=!editFotos.length;$("fotosAtuais").innerHTML=editFotos.map(f=>`<span class="tag">${esc(f.name)} <button type="button" class="btn small link" data-rmfoto="${esc(f.id)}">remover</button></span>`).join("")}
+$("fotosAtuais").addEventListener("click",e=>{const b=e.target.closest("[data-rmfoto]");if(!b)return;editFotos=editFotos.filter(f=>f.id!==b.dataset.rmfoto);renderFotosAtuais()});
+$("formVia").addEventListener("input",previewVia);
+$("formVia").addEventListener("reset",()=>setTimeout(()=>{$("i-data").value=todayISO();stopEdit();previewVia()}));
+$("formVia").addEventListener("submit",async e=>{
+  e.preventDefault();const a=viaData();
+  const miss=[["i-via",a.via],["i-local",a.local],["i-data",a.data],["i-ext",a.ext]].filter(([,v])=>!v);
+  document.querySelectorAll("#formVia [aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));
+  if(miss.length){miss.forEach(([id])=>$(id).setAttribute("aria-invalid","true"));$(miss[0][0]).focus();toast("Preencha nome da via, local, data e extensão");return}
+  const novas=[];let antes=0,depois=0;const sel=[...$("i-fotos").files];
+  if(sel.length)toast(`Otimizando ${sel.length} foto${sel.length>1?"s":""}…`);
+  for(const f of sel){const id=fileId();const c=await compressImage(f);antes+=f.size;depois+=c.blob.size;
+    try{await store.putFile(id,{name:c.name,type:c.type,blob:c.blob});novas.push({id,name:c.name})}catch(_){toast("Não consegui guardar uma das fotos")}}
+  const otim=sel.length&&antes>depois?` Fotos: ${fmtBytes(antes)} → ${fmtBytes(depois)}.`:"";
+  if(editing&&editing.kind==="via"){
+    const it=state.ascents.find(x=>x.id===editing.id);
+    if(it){await removeFiles((it.fotos||[]).filter(f=>!editFotos.some(k=>k.id===f.id)));Object.assign(it,a,{fotos:[...editFotos,...novas],exemplo:false})}
+    toast(`${a.via} atualizada.${otim}`);
+  }else{state.ascents.push(Object.assign({id:nextId(),exemplo:false,conf:"nao",fotos:novas,fotosEx:0},a));toast(`${a.via} registrada.${otim}`)}
+  save();$("formVia").reset();refreshLists();location.hash="vias";
+});
+
+/* GPX / KML */
+function hav(a,b){const R=6371,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function parseTrack(text){
+  const doc=new DOMParser().parseFromString(text,"application/xml");
+  if(doc.getElementsByTagName("parsererror").length)throw new Error("O arquivo não é um GPX ou KML válido.");
+  const first=(...tags)=>{for(const t of tags){const el=doc.getElementsByTagName(t)[0];if(el&&el.textContent.trim())return el.textContent.trim()}return""};
+  let pts=[];const gp=[...doc.getElementsByTagName("trkpt"),...doc.getElementsByTagName("rtept")];
+  const name=first("name");
+  if(gp.length)pts=gp.map(p=>({lat:+p.getAttribute("lat"),lon:+p.getAttribute("lon"),ele:p.getElementsByTagName("ele")[0]?+p.getElementsByTagName("ele")[0].textContent:null,time:p.getElementsByTagName("time")[0]?.textContent||null}));
+  else{
+    const co=[...doc.getElementsByTagName("coordinates")].map(c=>c.textContent.trim()).join(" ");
+    pts=co.split(/\s+/).filter(Boolean).map(s=>{const [lon,lat,ele]=s.split(",").map(Number);return {lat,lon,ele:isNaN(ele)?null:ele,time:null}});
+    const gx=[...doc.getElementsByTagName("gx:coord")];
+    if(!pts.length&&gx.length)pts=gx.map(c=>{const [lon,lat,ele]=c.textContent.trim().split(/\s+/).map(Number);return {lat,lon,ele:isNaN(ele)?null:ele,time:null}});
+    const whens=[...doc.getElementsByTagName("when")].map(w=>w.textContent);if(whens.length===pts.length)pts.forEach((p,i)=>p.time=whens[i]);
+  }
+  pts=pts.filter(p=>!isNaN(p.lat)&&!isNaN(p.lon));
+  if(pts.length<2)throw new Error("Não encontrei pontos de trajeto no arquivo.");
+  let km=0;for(let i=1;i<pts.length;i++)km+=hav([pts[i-1].lat,pts[i-1].lon],[pts[i].lat,pts[i].lon]);
+  let up=0,down=0,alt=null;const eles=pts.map(p=>p.ele).filter(v=>v!=null&&!isNaN(v));
+  if(eles.length){let ref=eles[0];for(const v of eles){const d=v-ref;if(d>=5){up+=d;ref=v}else if(d<=-5){down-=d;ref=v}}alt=Math.max(...eles)}
+  const t0=pts.find(p=>p.time)?.time,t1=[...pts].reverse().find(p=>p.time)?.time;
+  const h=t0&&t1?(new Date(t1)-new Date(t0))/36e5:null;
+  const perfil=eles.length>1?Array.from({length:48},(_,i)=>Math.round(eles[Math.floor(i*(eles.length-1)/47)])):null;
+  const dias=t0&&t1?Math.max(1,Math.round((new Date(t1.slice(0,10))-new Date(t0.slice(0,10)))/864e5)+1):1;
+  return {name,km,up:Math.round(up),down:Math.round(down),alt:alt!=null?Math.round(alt):null,h,data:t0?t0.slice(0,10):null,perfil,dias,n:pts.length};
+}
+$("i-gpx").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const r=parseTrack(await f.text());
+    $("t-nome").value=r.name||f.name.replace(/\.(gpx|kml)$/i,"");$("t-km").value=r.km.toFixed(1);$("t-up").value=r.up||"";$("t-down").value=r.down||"";
+    $("t-h").value=r.h?Math.round(r.h*2)/2:"";$("t-alt").value=r.alt||"";$("t-dias").value=r.dias;if(r.data)$("t-data").value=r.data;
+    importedProfile=r.perfil;userTouchedCls=false;const s=suggestTrek();
+    toast(`${r.n} pontos lidos: ${nf(r.km,1)} km, +${nf(r.up)} m${s?`, sugestão ${CLASSES[clsIdx(s)].n}`:""}`);
+  }catch(err){toast(err.message||"Não consegui ler o arquivo")}
+  e.target.value="";
+});
+function trekData(){return {nome:$("t-nome").value.trim(),cume:$("t-cume").value.trim(),cidade:$("t-uf").value.trim(),data:$("t-data").value,dias:Math.max(1,+$("t-dias").value||1),km:+$("t-km").value||0,up:+$("t-up").value||0,down:+$("t-down").value||0,h:+$("t-h").value||0,alt:+$("t-alt").value||0,cls:$("t-cls").value,longo:$("t-longo").checked,guia:$("t-guia").checked,notas:$("t-notas").value.trim()}}
+$("t-cls").addEventListener("change",()=>{userTouchedCls=true});
+function suggestTrek(){
+  const t=trekData(),s=suggestClass(t);
+  if(s){$("t-sug").textContent=`Sugestão FEMERJ: ${CLASSES[clsIdx(s)].n} (maioria entre duração, distância e desnível). Ajuste por obstáculos e piso.`;if(!userTouchedCls)$("t-cls").value=s}
+  previewTrek();return s;
+}
+function previewTrek(){
+  if(!state)return;const t=trekData();if(!t.km){$("previewTrek").textContent="Preencha a distância ou importe um GPX.";return}
+  const rep=t.nome&&state.treks.some(x=>keyTrek(x)===keyTrek(t)&&!x.guia&&!(editing&&editing.id===x.id));let msg;
+  if(t.guia)msg="Não conta: caminhadas com guia contratado não são aceitas.";
+  else if(rep)msg="Não conta: trilha repetida. Variantes só valem se o trecho for igual ou maior.";
+  else{const b=TBUCKETS.filter(b=>b.test(t));msg=b.length?`Conta para ${b.map(x=>x.short.toLowerCase()).join(state.overlap?" + ":" ou ")} (Guia de Montanha).`:"Fica no registro, mas está abaixo de Pesada."}
+  $("previewTrek").textContent=`${CLASSES[clsIdx(t.cls)].n} · ${nf(t.km,1)} km · +${nf(t.up)} m — ${msg}`;
+}
+["t-km","t-up","t-down","t-h"].forEach(id=>$(id).addEventListener("input",suggestTrek));
+$("formTrek").addEventListener("input",e=>{if(!["t-km","t-up","t-down","t-h"].includes(e.target.id))previewTrek()});
+$("formTrek").addEventListener("reset",()=>setTimeout(()=>{$("t-data").value=todayISO();userTouchedCls=false;importedProfile=null;$("t-cls").value="M";stopEdit();previewTrek()}));
+$("formTrek").addEventListener("submit",e=>{
+  e.preventDefault();const t=trekData();
+  const miss=[["t-nome",t.nome],["t-data",t.data],["t-km",t.km]].filter(([,v])=>!v);
+  document.querySelectorAll("#formTrek [aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));
+  if(miss.length){miss.forEach(([id])=>$(id).setAttribute("aria-invalid","true"));$(miss[0][0]).focus();toast("Preencha nome, data e distância");return}
+  if(editing&&editing.kind==="trek"){
+    const it=state.treks.find(x=>x.id===editing.id);
+    if(it)Object.assign(it,t,{exemplo:false},importedProfile?{perfil:importedProfile,fonte:"GPX"}:{});
+    toast(`${t.nome} atualizada`);
+  }else{state.treks.push(Object.assign({id:nextId(),exemplo:false,fonte:importedProfile?"GPX":"manual",perfil:importedProfile},t));toast(`${t.nome} registrada`)}
+  save();$("formTrek").reset();refreshLists();location.hash="trekking";
+});
+function setReg(kind){const v=kind==="trek";$("formVia").hidden=v;$("formTrek").hidden=!v;$("r-via").setAttribute("aria-pressed",!v);$("r-trek").setAttribute("aria-pressed",v)}
+$("r-via").addEventListener("click",()=>{if(editing)stopEdit(true);setReg("via")});$("r-trek").addEventListener("click",()=>{if(editing)stopEdit(true);setReg("trek")});
+function startEdit(kind,id){
+  if(kind==="via"){
+    const a=state.ascents.find(x=>x.id===id);if(!a)return;$("formVia").reset();
+    setTimeout(()=>{editing={kind,id};
+      $("i-via").value=a.via;$("i-local").value=a.local;$("i-cidade").value=a.cidade||"";$("i-data").value=a.data;$("i-tipo").value=a.tipo;$("i-geral").value=a.geral;$("i-crux").value=a.crux;$("i-e").value=a.E||"";$("i-d").value=a.D||"";
+      $("i-ext").value=a.ext;$("i-enf").value=a.enf||"";$("i-alt").value=a.alt||"";$("i-prot").value=a.prot;$("i-cord").value=a.cordada.join(", ");$("i-lider").value=a.lider;$("i-estilo").value=a.estilo;$("i-tent").value=a.tentativas;$("i-guia").checked=!!a.guiaContratado;$("i-notas").value=a.notas||"";
+      editFotos=[...(a.fotos||[])];renderFotosAtuais();$("editViaBar").hidden=false;$("submitVia").textContent="Salvar alterações";$("regTitle").textContent="Editar via";previewVia()},0);
+    setReg("via");
+  }else{
+    const t=state.treks.find(x=>x.id===id);if(!t)return;$("formTrek").reset();
+    setTimeout(()=>{editing={kind,id};
+      $("t-nome").value=t.nome;$("t-cume").value=t.cume||"";$("t-uf").value=t.cidade||"";$("t-data").value=t.data;$("t-dias").value=t.dias||1;$("t-km").value=t.km;$("t-up").value=t.up||"";$("t-down").value=t.down||"";$("t-h").value=t.h||"";$("t-alt").value=t.alt||"";$("t-cls").value=t.cls;$("t-longo").checked=!!t.longo;$("t-guia").checked=!!t.guia;$("t-notas").value=t.notas||"";
+      userTouchedCls=true;importedProfile=null;$("editTrekBar").hidden=false;$("submitTrek").textContent="Salvar alterações";$("regTitle").textContent="Editar caminhada";previewTrek()},0);
+    setReg("trek");
+  }
+  location.hash="registrar";
+}
+function stopEdit(resetForms){
+  editing=null;editFotos=[];renderFotosAtuais();$("editViaBar").hidden=true;$("editTrekBar").hidden=true;
+  $("submitVia").textContent="Registrar via";$("submitTrek").textContent="Registrar caminhada";$("regTitle").textContent="Registrar";
+  if(resetForms){$("formVia").reset();$("formTrek").reset()}
+}
+$("cancelEditVia").addEventListener("click",()=>{$("formVia").reset();location.hash="vias"});
+$("cancelEditTrek").addEventListener("click",()=>{$("formTrek").reset();location.hash="trekking"});
+
+/* ================= boas-vindas ================= */
+$("formInicio").addEventListener("submit",async e=>{
+  e.preventDefault();
+  state=defaultState();
+  state.profile={nome:$("o-nome").value.trim(),nascimento:$("o-nasc").value,inicio:$("o-ini").value};
+  state.goal=$("o-meta").value;
+  if($("o-ex").checked)addSamples();
+  await store.set("state",state).catch(()=>{});
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(_){}
+  refreshLists();updateBrand();location.hash="roadmap";route();
+  toast(state.profile.nome?`Bem-vindo(a), ${state.profile.nome}!`:"Seu Livro de Cume está pronto");
+});
+
+/* ================= cabeçalho, avisos, instalação ================= */
+function updateBrand(){$("brandSub").textContent=state&&state.profile.nome?`Caderneta de ${state.profile.nome} · rumo à homologação ABGM`:"Caderneta de vias e trilhas · rumo à homologação ABGM"}
+function updateBanners(){
+  $("memBanner").hidden=!store.mem;
+  $("iosBanner").hidden=!(state&&IS_IOS&&!STANDALONE&&WEB);
+  $("exBanner").hidden=!hasSamples();
+  let bk=false,txt="";
+  if(state&&!store.mem){
+    const real=state.ascents.filter(a=>!a.exemplo).length+state.treks.filter(t=>!t.exemplo).length;
+    const last=state.ultimoBackup?new Date(state.ultimoBackup+"T12:00:00"):null,dias=last?Math.round((TODAY-last)/864e5):null;
+    if(real>=5&&(!last||dias>30)){bk=true;txt=last?`Seu último backup foi há ${dias} dias.`:`Você já tem ${real} registros e nenhum backup.`}
+  }
+  $("bkBanner").hidden=!bk;$("bkText").textContent=txt;
+}
+const net=()=>{$("netPill").hidden=navigator.onLine};
+window.addEventListener("online",net);window.addEventListener("offline",net);
+let installEvt=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;$("installBtn").hidden=false});
+$("installBtn").addEventListener("click",async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(_){}installEvt=null;$("installBtn").hidden=true});
+window.addEventListener("appinstalled",()=>{$("installBtn").hidden=true;toast("App instalado")});
+
+/* tooltip */
+const tip=$("tip");
+document.addEventListener("pointermove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){tip.hidden=true;return}tip.textContent=t.dataset.tip;tip.hidden=false;const x=Math.min(e.clientX+12,innerWidth-tip.offsetWidth-8),y=e.clientY-tip.offsetHeight-10;tip.style.left=Math.max(8,x)+"px";tip.style.top=(y<8?e.clientY+16:y)+"px"});
+
+/* ================= navegação ================= */
+["q","fTipo","fConta"].forEach(id=>$(id).addEventListener("input",renderVias));
+$("g-esc").addEventListener("click",()=>{state.goal="esc";save();renderRoadmap()});
+$("g-mon").addEventListener("click",()=>{state.goal="mon";save();renderRoadmap()});
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const STANDALONE=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const WEB=/^https?:$/.test(location.protocol);
+let skipIOS=false;
+$("iosSkip").addEventListener("click",()=>{skipIOS=true;route()});
+const VIEWS={instalar:()=>{},inicio:()=>{},roadmap:renderRoadmap,vias:renderVias,trekking:renderTrekking,montanhas:renderMontanhas,estatisticas:renderEstatisticas,perfil:renderPerfil,registrar:()=>{previewVia();previewTrek()}};
+let current=null;
+function rerender(){if(current&&VIEWS[current])VIEWS[current]()}
+function route(){
+  let v=(location.hash||"#roadmap").slice(1);
+  if(!state)v=(IS_IOS&&!STANDALONE&&WEB&&!skipIOS)?"instalar":"inicio";else if(!VIEWS[v]||v==="inicio"||v==="instalar")v="roadmap";
+  if(current==="registrar"&&v!=="registrar"&&editing)stopEdit(true);
+  current=v;pendingDel=null;
+  Object.keys(VIEWS).forEach(n=>$("v-"+n).hidden=n!==v);
+  $("navWrap").hidden=!state;
+  document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.view===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  VIEWS[v]();updateBanners();tip.hidden=true;window.scrollTo(0,0);
+}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+window.addEventListener("hashchange",route);
+
+(async function boot(){
+  await store.open();
+  try{const s=await store.get("state");if(s&&Array.isArray(s.ascents))state=Object.assign(defaultState(),s)}catch(_){}
+  net();updateBrand();refreshLists();route();
+  if("serviceWorker" in navigator&&WEB){
+    let wantReload=false;
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{if(wantReload){wantReload=false;location.reload()}});
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      const show=()=>{$("updBanner").hidden=false};
+      if(reg.waiting&&navigator.serviceWorker.controller)show();
+      reg.addEventListener("updatefound",()=>{const w=reg.installing;if(!w)return;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)show()})});
+      document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&navigator.onLine)reg.update().catch(()=>{})});
+      $("updBtn").addEventListener("click",()=>{const w=reg.waiting;if(w){wantReload=true;w.postMessage("skipWaiting")}else location.reload()});
+    }).catch(()=>{});
+  }
+})();
+})();
+</script>
+</body>
+</html>

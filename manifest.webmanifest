@@ -1,0 +1,17 @@
+{
+  "name": "Livro de Cume",
+  "short_name": "Livro de Cume",
+  "description": "Caderneta de vias e trilhas com roadmap para a homologação ABGM. Funciona sem internet.",
+  "lang": "pt-BR",
+  "start_url": "./index.html#roadmap",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ECEFEB",
+  "theme_color": "#2A52C2",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
