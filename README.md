@@ -6,6 +6,7 @@ Caderneta de escaladas, trilhas, travessias e montanhas, no Brasil e em qualquer
 - Objetivos opcionais: metas pessoais, listas de cumes (Sete Cumes, 5 mais altos do Brasil, seis mil dos Andes) e o roadmap da homologação de guias pela ABGM (requisitos mínimos da CBME).
 - Funciona sem internet depois do primeiro acesso (app web instalável).
 - Os dados ficam só no aparelho de quem usa; nada é enviado a servidor nenhum.
+- Catálogo próprio de vias, trilhas e montanhas, importado por planilha. O modelo está em `modelos/` e é gerado por `ferramentas/gerar-modelo.py`.
 - Importa trilhas em GPX ou KML (Wikiloc, Strava, Garmin, AllTrails, Gaia GPS).
 - Exporta os registros em CSV e faz backup leve ou completo.
 

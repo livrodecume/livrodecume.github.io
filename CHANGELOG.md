@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## Não publicado
+
+- Catálogo de vias, trilhas e montanhas importado por planilha (.xlsx ou .csv), com modelo para baixar no app.
+- Conferência antes de importar: o que é novo, o que atualiza e o que fica de fora.
+- Busca e filtros no catálogo, com os botões Registrar e Quero fazer.
+- Sugestões do catálogo ao registrar e ao criar metas.
+- Listas de cumes criadas pela planilha.
+- O catálogo entra no backup leve e no completo.
+- Menu mantém a aba atual visível no celular.
+
 ## 1.3.0 (2026-12-02)
 
 - Estatísticas com explorador de métricas: filtros por ano, mês, país, tipo, rocha e quem guiou, para escaladas e trilhas.
