@@ -610,7 +610,8 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
         <div class="f"><label for="i-enf">Enfiadas</label><input id="i-enf" type="number" min="1" inputmode="numeric" placeholder="7"></div>
         <div class="f"><label for="i-alt">Altitude do cume (m)</label><input id="i-alt" type="number" min="0" inputmode="numeric" placeholder="396"></div>
         <div class="f"><label for="i-prot">Proteção</label><select id="i-prot"><option value="fixa">Só fixa</option><option value="mista">Mista</option><option value="movel">Só móvel</option></select></div>
-        <div class="f w4"><label class="chk" for="i-cume"><input type="checkbox" id="i-cume"> Cheguei ao cume da montanha por esta via</label></div>
+        <div class="f w2"><label for="i-rocha">Tipo de rocha</label><select id="i-rocha"></select><small>Se você já registrou este setor, vem preenchido.</small></div>
+        <div class="f w2" style="justify-content:center"><label class="chk" for="i-cume"><input type="checkbox" id="i-cume"> Cheguei ao cume da montanha por esta via</label></div>
       </fieldset>
       <fieldset>
         <legend>Cordada, estilo e fotos</legend>
@@ -795,6 +796,7 @@ function suggestClass(t){
   if(!parts.length)return null;
   parts.sort((a,b)=>a-b);return CLASSES[parts[Math.floor((parts.length-1)/2)]].id;
 }
+const ROCHAS=["Granito","Gnaisse","Quartzito","Calcário","Arenito","Basalto","Conglomerado","Mármore","Gelo ou neve","Parede artificial","Outra"];
 const TTIPO={trilha:"Trilha",travessia:"Travessia",circuito:"Circuito",ascensao:"Ascensão"};
 const COURSES={
   "CAR-2":{n:"Autorresgate CAR-2 (vias de escalada)",h:18,anos:2},
@@ -819,7 +821,7 @@ function migrate(s){
   if(!s.objetivos)d.objetivos={abgm:s.goal||null,listas:[],metas:[]};
   d.objetivos=Object.assign({abgm:null,listas:[],metas:[]},d.objetivos);
   delete d.goal;
-  d.ascents=(d.ascents||[]).map(a=>Object.assign({pais:"Brasil",sistema:"br",grau:"",cume:false,fotos:[],fotosEx:0,conf:"nao",cordada:[]},a));
+  d.ascents=(d.ascents||[]).map(a=>Object.assign({pais:"Brasil",sistema:"br",grau:"",rocha:"",cume:false,fotos:[],fotosEx:0,conf:"nao",cordada:[]},a));
   d.treks=(d.treks||[]).map(t=>Object.assign({pais:"Brasil",tipo:(+t.dias>1?"travessia":"trilha"),cumeOk:!!t.cume,alp:"",cls:""},t));
   d.voluntario=(d.voluntario||[]).map(v=>typeof v==="string"?{id:++d.seq,txt:v}:v);
   return d;
@@ -831,11 +833,11 @@ function makeProfile(start,max,n,seed,bumps){
   out[Math.floor(n/2)]=max;return out;
 }
 function addSamples(){
-  const A=o=>state.ascents.push(Object.assign({id:nextId(),exemplo:true,pais:"Brasil",sistema:"br",grau:"",E:"",D:"",tentativas:1,guiaContratado:false,notas:"",tipo:"tradicional",conf:"nao",fotos:[],fotosEx:0,cume:false},o));
+  const A=o=>state.ascents.push(Object.assign({id:nextId(),exemplo:true,pais:"Brasil",sistema:"br",grau:"",rocha:"",E:"",D:"",tentativas:1,guiaContratado:false,notas:"",tipo:"tradicional",conf:"nao",fotos:[],fotosEx:0,cume:false},o));
   const T=o=>state.treks.push(Object.assign({id:nextId(),exemplo:true,pais:"Brasil",guia:false,longo:false,fonte:"GPX",notas:"",perfil:null,cumeOk:true,alp:""},o));
-  A({via:"Diedro dos Ventos",local:"Pão de Açúcar",cidade:"Rio de Janeiro – RJ",data:"2022-05-02",geral:5,crux:"VI",E:"E2",D:"D1",ext:280,enf:7,alt:396,prot:"mista",cordada:["Parceiro de exemplo"],lider:"guiei",estilo:"avista",conf:"confirmada",fotosEx:2,cume:true});
+  A({via:"Diedro dos Ventos",rocha:"Gnaisse",local:"Pão de Açúcar",cidade:"Rio de Janeiro – RJ",data:"2022-05-02",geral:5,crux:"VI",E:"E2",D:"D1",ext:280,enf:7,alt:396,prot:"mista",cordada:["Parceiro de exemplo"],lider:"guiei",estilo:"avista",conf:"confirmada",fotosEx:2,cume:true});
   A({via:"Fenda do Bugio",local:"Pedra do Baú",cidade:"São Bento do Sapucaí – SP",data:"2023-09-19",geral:6,crux:"VIsup",E:"E2",D:"D2",ext:180,enf:5,alt:1950,prot:"movel",cordada:["Parceiro de exemplo"],lider:"guiei",estilo:"avista"});
-  A({via:"Teto do Gavião",local:"Conjunto Marumbi – Olimpo",cidade:"Morretes – PR",data:"2025-04-17",geral:5,crux:"VIsup",E:"E3",D:"D3",ext:470,enf:12,alt:1539,prot:"mista",cordada:["Parceira de exemplo"],lider:"guiei",estilo:"avista",conf:"pendente",cume:true});
+  A({via:"Teto do Gavião",rocha:"Granito",local:"Conjunto Marumbi – Olimpo",cidade:"Morretes – PR",data:"2025-04-17",geral:5,crux:"VIsup",E:"E3",D:"D3",ext:470,enf:12,alt:1539,prot:"mista",cordada:["Parceira de exemplo"],lider:"guiei",estilo:"avista",conf:"pendente",cume:true});
   A({via:"Via Atlântica",local:"Falésia da Ursa",cidade:"Sintra",pais:"Portugal",sistema:"fr",grau:"6b",data:"2025-09-12",ext:30,enf:1,alt:0,prot:"fixa",tipo:"esportiva",cordada:["Parceira de exemplo"],lider:"guiei",estilo:"trabalhada",tentativas:2});
   T({nome:"Travessia Petrópolis x Teresópolis",tipo:"travessia",cume:"Pedra do Sino",cidade:"Petrópolis – RJ",data:"2023-06-18",dias:3,km:23,up:1990,down:1880,h:11,alt:2263,cls:"PS",perfil:makeProfile(1050,2263,48,11,2)});
   T({nome:"Pico da Bandeira pela Tronqueira",tipo:"trilha",cume:"Pico da Bandeira",cidade:"Alto Caparaó – MG",data:"2025-06-08",dias:1,km:18,up:1000,down:1000,h:7.5,alt:2891,cls:"P",perfil:makeProfile(1970,2891,48,19,1)});
@@ -1077,7 +1079,7 @@ function renderVias(){
     return `<article class="card item">${ladder(a)}
       <div style="min-width:0"><h3>${esc(a.via)}</h3><div class="where">${esc([a.local,placeStr(a.cidade,a.pais)].filter(Boolean).join(" · "))}</div>
         <div class="facts"><span><em>Extensão</em> <b class="mono">${nf(a.ext)} m</b></span><span><em>Enfiadas</em> <b class="mono">${a.enf||"—"}</b></span><span><em>Altitude</em> <b class="mono">${a.alt?nf(a.alt)+" m":"—"}</b></span><span><em>Cordada</em> ${esc(a.cordada.join(", ")||"—")}</span></div>
-        <div class="tags">${a.cume?`<span class="tag sum">▲ Cume</span>`:""}<span class="tag">${LIDER[a.lider]}</span><span class="tag">${ESTILO[a.estilo]}${a.estilo==="trabalhada"?` · ${a.tentativas} tent.`:""}</span><span class="tag">${PROT[a.prot]}</span><span class="tag">${TIPO[a.tipo]||a.tipo}</span>${nFotos?`<span class="tag">${nFotos} foto${nFotos>1?"s":""}</span>`:""}${confTag}${a.exemplo?`<span class="tag ex">Exemplo</span>`:""}</div>
+        <div class="tags">${a.cume?`<span class="tag sum">▲ Cume</span>`:""}<span class="tag">${LIDER[a.lider]}</span><span class="tag">${ESTILO[a.estilo]}${a.estilo==="trabalhada"?` · ${a.tentativas} tent.`:""}</span><span class="tag">${PROT[a.prot]}</span><span class="tag">${TIPO[a.tipo]||a.tipo}</span>${a.rocha?`<span class="tag">${esc(a.rocha)}</span>`:""}${nFotos?`<span class="tag">${nFotos} foto${nFotos>1?"s":""}</span>`:""}${confTag}${a.exemplo?`<span class="tag ex">Exemplo</span>`:""}</div>
         ${(a.fotos||[]).length?`<div class="thumbs">${a.fotos.map(f=>`<img data-file="${esc(f.id)}" alt="${esc(f.name)}" loading="lazy">`).join("")}</div>`:""}
         ${a.notas?`<p class="muted" style="margin:8px 0 0;font-size:13px">${esc(a.notas)}</p>`:""}
       </div>
@@ -1278,8 +1280,8 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
 const csvCell=v=>{const s=String(v??"");return /[;"\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
 function buildCSV(){
   const ab=!!abgm(),ev=ab?evalVias():null,et=abgm()==="mon"?evalTreks():null;
-  const h1=["Data","Via","Montanha/setor","Cidade/região","País","Sistema","Graduação","Extensão (m)","Enfiadas","Altitude (m)","Cume","Proteção","Tipo","Quem guiou","Estilo","Tentativas","Parceiros de cordada","Confirmação","Notas"].concat(ab?["Faixas CBME","Conta para a ABGM"]:[]);
-  const r1=[...state.ascents].sort((a,b)=>a.data.localeCompare(b.data)).map(a=>{const row=[fmtDate(a.data),a.via,a.local,a.cidade,a.pais||"Brasil",SYSTEMS[a.sistema||"br"].n,gradeStr(a),a.ext,a.enf,a.alt,a.cume?"Sim":"Não",PROT[a.prot],TIPO[a.tipo]||a.tipo,LIDER[a.lider],ESTILO[a.estilo],a.tentativas,a.cordada.join(", "),a.conf,a.notas];
+  const h1=["Data","Via","Montanha/setor","Cidade/região","País","Sistema","Graduação","Extensão (m)","Enfiadas","Altitude (m)","Cume","Proteção","Tipo","Rocha","Quem guiou","Estilo","Tentativas","Parceiros de cordada","Confirmação","Notas"].concat(ab?["Faixas CBME","Conta para a ABGM"]:[]);
+  const r1=[...state.ascents].sort((a,b)=>a.data.localeCompare(b.data)).map(a=>{const row=[fmtDate(a.data),a.via,a.local,a.cidade,a.pais||"Brasil",SYSTEMS[a.sistema||"br"].n,gradeStr(a),a.ext,a.enf,a.alt,a.cume?"Sim":"Não",PROT[a.prot],TIPO[a.tipo]||a.tipo,a.rocha||"",LIDER[a.lider],ESTILO[a.estilo],a.tentativas,a.cordada.join(", "),a.conf,a.notas];
     if(ab){const s=ev.status.get(a.id);row.push(s.buckets.map(bShort).join(" + "),s.buckets.length?"Sim":"Não – "+s.reason)}return row});
   const h2=["Data","Nome","Tipo","Montanha/cume","Cume atingido","Cidade/região","País","Dias","Distância (km)","Desnível + (m)","Desnível − (m)","Duração (h)","Altitude máx. (m)","Esforço FEMERJ","Grau alpino","Fonte","Notas"].concat(et?["Conta para a ABGM"]:[]);
   const r2=[...state.treks].sort((a,b)=>a.data.localeCompare(b.data)).map(t=>{const row=[fmtDate(t.data),t.nome,TTIPO[t.tipo]||"",t.cume,t.cumeOk?"Sim":"Não",t.cidade,t.pais||"Brasil",t.dias,String(t.km).replace(".",","),t.up,t.down,String(t.h||"").replace(".",","),t.alt,clsName(t.cls),t.alp,t.fonte,t.notas];
@@ -1294,6 +1296,7 @@ $("exportBtn").addEventListener("click",()=>exportCSV("curriculo-montanhismo"));
 /* ================= formulários ================= */
 $("i-geral").innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}" ${i===4?"selected":""}>${i+1}º</option>`).join("");
 $("i-crux").innerHTML=CRUX.map(c=>`<option ${c==="VI"?"selected":""}>${c}</option>`).join("");
+$("i-rocha").innerHTML=`<option value="">Não informada</option>`+ROCHAS.map(r=>`<option>${esc(r)}</option>`).join("");
 $("i-sis").innerHTML=Object.entries(SYSTEMS).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join("");
 $("t-cls").innerHTML=`<option value="">Não classificar</option>`+CLASSES.map(c=>`<option value="${c.id}">${c.n}</option>`).join("");
 $("t-alp").innerHTML=`<option value="">—</option>`+SYSTEMS.alp.g.map(g=>`<option>${g}</option>`).join("");
@@ -1319,15 +1322,17 @@ $("i-via").addEventListener("change",()=>{
   if(editing)return;const v=norm($("i-via").value);const prev=[...state.ascents].reverse().find(a=>norm(a.via)===v);if(!prev)return;
   $("i-local").value=prev.local;$("i-cidade").value=prev.cidade||"";$("i-pais").value=prev.pais||"Brasil";$("i-tipo").value=prev.tipo;setSistema(prev.sistema||"br",prev.grau);
   if((prev.sistema||"br")==="br"){$("i-geral").value=prev.geral;$("i-crux").value=prev.crux;$("i-e").value=prev.E||"";$("i-d").value=prev.D||""}
-  $("i-ext").value=prev.ext;$("i-enf").value=prev.enf||"";$("i-alt").value=prev.alt||"";$("i-prot").value=prev.prot;previewVia();toast("Dados da via preenchidos do seu registro anterior");
+  $("i-ext").value=prev.ext;$("i-enf").value=prev.enf||"";$("i-alt").value=prev.alt||"";$("i-prot").value=prev.prot;$("i-rocha").value=prev.rocha||"";previewVia();toast("Dados da via preenchidos do seu registro anterior");
 });
 const fillFromPeak=(nameId,cityId,paisId,altId)=>{const p=peakBy($(nameId).value);if(!p)return;if(!$(cityId).value)$(cityId).value=p.c;if(paisId&&(!$(paisId).value||$(paisId).value==="Brasil"))$(paisId).value=p.p;if(altId&&!$(altId).value)$(altId).value=p.a};
-$("i-local").addEventListener("change",()=>{fillFromPeak("i-local","i-cidade","i-pais","i-alt");previewVia()});
+$("i-local").addEventListener("change",()=>{fillFromPeak("i-local","i-cidade","i-pais","i-alt");
+  if(!$("i-rocha").value){const k=norm($("i-local").value),prev=[...state.ascents].reverse().find(a=>a.rocha&&norm(a.local)===k);if(prev)$("i-rocha").value=prev.rocha}
+  previewVia()});
 $("t-cume").addEventListener("change",()=>{fillFromPeak("t-cume","t-uf","t-pais","t-alt");previewTrek()});
 function viaData(){const s=$("i-sis").value,br=s==="br";
   return {via:$("i-via").value.trim(),local:$("i-local").value.trim(),cidade:$("i-cidade").value.trim(),pais:$("i-pais").value.trim()||"Brasil",data:$("i-data").value,tipo:$("i-tipo").value,
     sistema:s,grau:br?"":$("i-grau").value,geral:br?+$("i-geral").value:null,crux:br?$("i-crux").value:"",E:br?$("i-e").value:"",D:br?$("i-d").value:"",
-    ext:+$("i-ext").value||0,enf:+$("i-enf").value||0,alt:+$("i-alt").value||0,prot:$("i-prot").value,cume:$("i-cume").checked,
+    ext:+$("i-ext").value||0,enf:+$("i-enf").value||0,alt:+$("i-alt").value||0,prot:$("i-prot").value,rocha:$("i-rocha").value,cume:$("i-cume").checked,
     cordada:$("i-cord").value.split(",").map(s=>s.trim()).filter(Boolean),lider:$("i-lider").value,estilo:$("i-estilo").value,tentativas:Math.max(1,+$("i-tent").value||1),guiaContratado:$("i-guia").checked,notas:$("i-notas").value.trim()}}
 function previewVia(){
   if(!state)return;const a=viaData();
@@ -1447,7 +1452,7 @@ function startEdit(kind,id){
     setTimeout(()=>{editing={kind,id};
       $("i-via").value=a.via;$("i-local").value=a.local;$("i-cidade").value=a.cidade||"";$("i-pais").value=a.pais||"Brasil";$("i-data").value=a.data;$("i-tipo").value=a.tipo;
       setSistema(a.sistema||"br",a.grau);if((a.sistema||"br")==="br"){$("i-geral").value=a.geral;$("i-crux").value=a.crux;$("i-e").value=a.E||"";$("i-d").value=a.D||""}
-      $("i-ext").value=a.ext;$("i-enf").value=a.enf||"";$("i-alt").value=a.alt||"";$("i-prot").value=a.prot;$("i-cume").checked=!!a.cume;$("i-cord").value=a.cordada.join(", ");$("i-lider").value=a.lider;$("i-estilo").value=a.estilo;$("i-tent").value=a.tentativas;$("i-guia").checked=!!a.guiaContratado;$("i-notas").value=a.notas||"";
+      $("i-ext").value=a.ext;$("i-enf").value=a.enf||"";$("i-alt").value=a.alt||"";$("i-prot").value=a.prot;$("i-rocha").value=a.rocha||"";$("i-cume").checked=!!a.cume;$("i-cord").value=a.cordada.join(", ");$("i-lider").value=a.lider;$("i-estilo").value=a.estilo;$("i-tent").value=a.tentativas;$("i-guia").checked=!!a.guiaContratado;$("i-notas").value=a.notas||"";
       editFotos=[...(a.fotos||[])];renderFotosAtuais();$("editViaBar").hidden=false;$("submitVia").textContent="Salvar alterações";$("regTitle").textContent="Editar via";previewVia()},0);
     setReg("via");
   }else{
