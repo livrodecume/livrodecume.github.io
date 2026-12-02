@@ -268,6 +268,7 @@ legend{font-family:var(--f-display);font-weight:700;font-size:18px;text-transfor
 .xfilters .btn{justify-content:center}
 .xpick{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:10px;margin-top:10px}
 #xChart .chart{display:block;max-width:640px}
+#v-catalogo .seg{max-width:100%;overflow-x:auto}
 .impbox{margin-bottom:16px}
 .impbox h3{font-size:20px;text-transform:uppercase}
 .impbox ul{margin:0;padding-left:20px;font-size:14px}
@@ -2176,7 +2177,7 @@ function route(){
   current=v;pendingDel=null;
   Object.keys(VIEWS).forEach(n=>$("v-"+n).hidden=n!==v);
   $("navWrap").hidden=!state;updateNav();
-  document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.view===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  document.querySelectorAll("nav a").forEach(a=>{if(a.dataset.view===v){a.setAttribute("aria-current","page");const b=$("navWrap");b.scrollLeft=a.offsetLeft-b.offsetLeft-(b.clientWidth-a.offsetWidth)/2}else a.removeAttribute("aria-current")});
   VIEWS[v]();updateBanners();tip.hidden=true;window.scrollTo(0,0);
 }
 let tt;function toast(m){const t=$("toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
