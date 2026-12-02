@@ -1,7 +1,7 @@
 /* Livro de Cume — service worker: guarda o app no aparelho para funcionar sem internet.
    Os registros do usuário ficam no IndexedDB do navegador, não aqui.
    Para publicar uma atualização, aumente VERSION: o app avisa "Nova versão disponível". */
-const VERSION = "livro-de-cume-v1.2.0";
+const VERSION = "livro-de-cume-v1.3.0";
 const ASSETS = [
   "./",
   "./index.html",
@@ -13,9 +13,10 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (e) => {
+  // cache: "reload" baixa do site, sem reaproveitar a cópia que o navegador guarda por alguns minutos.
   // Na primeira instalação ativa direto; nas atualizações espera o usuário tocar em "Atualizar agora".
   e.waitUntil(
-    caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(async () => {
+    caches.open(VERSION).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" })))).then(async () => {
       const keys = await caches.keys();
       if (!keys.some((k) => k !== VERSION && k.startsWith("livro-de-cume-"))) self.skipWaiting();
     })
