@@ -1,7 +1,7 @@
 /* Livro de Cume — service worker: guarda o app no aparelho para funcionar sem internet.
    Os registros do usuário ficam no IndexedDB do navegador, não aqui.
    Para publicar uma atualização, aumente VERSION: o app avisa "Nova versão disponível". */
-const VERSION = "livro-de-cume-v1.3.0";
+const VERSION = "livro-de-cume-v1.4.0";
 const ASSETS = [
   "./",
   "./index.html",

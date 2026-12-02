@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## Não publicado
+## 1.4.0 (2026-12-02)
 
 - Catálogo de vias, trilhas e montanhas importado por planilha (.xlsx ou .csv), com modelo para baixar no app.
 - Na planilha de vias, a lista de graduação muda conforme o sistema escolhido, e o grau geral, a exposição e a duração brasileiros têm colunas próprias.
