@@ -7,7 +7,11 @@
 - Tipo de rocha nas vias.
 - Estilo "Repetição" para vias já encadenadas.
 - Filtro por ano na lista de vias.
-- Metas de vias diferentes e de repetições.
+- Metas separadas em escalada e montanha, com preenchimento conforme o tipo: via, montanha ou trilha específica pelo nome, graduação ou quantidade.
+- Metas de cadenas, vias diferentes e repetições.
+- Estilo Projeto para vias que ainda não saíram, com soma de tentativas e lista de projetos em aberto.
+- Vias esportivas concluídas guiando aparecem como cadena. Guiada, Em alternância e De segundo no lugar de "Quem guiou".
+- Explicação de cada estilo no formulário e filtro por situação na lista de vias.
 - CSV com tipo de rocha e número de vezes que a via foi feita.
 
 ## 1.2.0 (2026-12-01)
