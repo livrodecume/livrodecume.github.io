@@ -268,6 +268,9 @@ legend{font-family:var(--f-display);font-weight:700;font-size:18px;text-transfor
 .xfilters .btn{justify-content:center}
 .xpick{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:10px;margin-top:10px}
 #xChart .chart{display:block;max-width:640px}
+.impbox{margin-bottom:16px}
+.impbox h3{font-size:20px;text-transform:uppercase}
+.impbox ul{margin:0;padding-left:20px;font-size:14px}
 .chipbtn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 .chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .xb{display:grid;grid-template-columns:minmax(84px,30%) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
@@ -366,6 +369,7 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
         <a href="#vias" data-view="vias">Vias</a>
         <a href="#trilhas" data-view="trilhas">Trilhas e travessias</a>
         <a href="#montanhas" data-view="montanhas">Montanhas</a>
+        <a href="#catalogo" data-view="catalogo">Catálogo</a>
         <a href="#estatisticas" data-view="estatisticas">Estatísticas</a>
         <a href="#objetivos" data-view="objetivos">Objetivos</a>
         <a href="#abgm" data-view="abgm" id="navAbgm" hidden>Homologação ABGM</a>
@@ -475,6 +479,30 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
       <div class="scrollx" id="skyline"></div>
     </div>
     <div class="card chartcard" style="margin-top:16px"><div class="scrollx"><table class="t" id="mtTable"></table></div></div>
+  </section>
+
+  <!-- CATÁLOGO -->
+  <section id="v-catalogo" hidden>
+    <div class="vhead"><div><h2>Catálogo</h2><p>Vias, trilhas e montanhas para consultar, registrar sem digitar tudo ou transformar em meta. Fica separado do que você já fez.</p></div>
+      <div class="btns"><label class="btn primary" for="cFile" tabindex="0">Importar planilha</label><input type="file" id="cFile" class="hidefile" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><button type="button" class="btn" id="cModelo">Baixar modelo</button></div></div>
+    <div class="card panel impbox" id="cImp" hidden aria-live="polite"></div>
+    <div class="seg" role="group" aria-label="O que consultar" style="margin-bottom:14px"><button type="button" data-cab="vias" aria-pressed="true">Vias</button><button type="button" data-cab="trilhas" aria-pressed="false">Trilhas</button><button type="button" data-cab="montanhas" aria-pressed="false">Montanhas</button></div>
+    <div id="cFiltros">
+      <div class="filters" style="margin-bottom:10px"><input id="c-q" type="search" placeholder="Buscar por nome ou lugar" aria-label="Buscar no catálogo"></div>
+      <div class="xfilters">
+        <div class="f"><label for="c-sit">Situação</label><select id="c-sit"></select></div>
+        <div class="f"><label for="c-pais">País</label><select id="c-pais"></select></div>
+        <div class="f"><label for="c-uf">Estado</label><select id="c-uf"></select></div>
+        <div class="f" data-so="vias trilhas"><label for="c-tipo">Tipo</label><select id="c-tipo"></select></div>
+        <div class="f" data-so="vias"><label for="c-grau">Graduação</label><select id="c-grau"></select></div>
+        <div class="f" data-so="montanhas"><label for="c-lista">Lista</label><select id="c-lista"></select></div>
+      </div>
+    </div>
+    <p class="muted" id="cCount" style="margin:0 0 10px;font-size:13px" aria-live="polite"></p>
+    <div class="empty" id="cVazio" hidden>Nada aqui ainda.<br>Baixe o modelo, preencha no Excel ou no Google Planilhas e importe. Tudo fica neste aparelho e funciona sem internet.</div>
+    <div class="items" id="cLista"></div>
+    <div id="cApagaBox" style="margin-top:20px"><button type="button" class="btn small" id="cApaga">Apagar catálogo importado</button>
+      <div class="confirmbar" id="cApagaMsg" style="margin-top:8px" hidden><span>Apagar as vias, trilhas e montanhas importadas? Seus registros e metas continuam.</span><button type="button" class="btn small" id="cApagaNao">Cancelar</button><button type="button" class="btn small danger" id="cApagaSim">Apagar catálogo</button></div></div>
   </section>
 
   <!-- ESTATÍSTICAS -->
@@ -608,6 +636,7 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
         <li>Computador (Chrome ou Edge): ícone de instalar na barra de endereço.</li>
       </ul>
       <p><b>Privacidade.</b> Nada é enviado para servidor nenhum. Se você apagar os dados do navegador ou desinstalar o app, os registros somem, por isso o backup é importante.</p>
+      <p><b>Catálogo.</b> Em Catálogo, baixe o modelo de planilha, preencha e importe vias, trilhas e montanhas. O app sugere os dados ao registrar e ao criar metas.</p>
       <p><b>Importar trilhas.</b> No Wikiloc, Strava, Garmin Connect, AllTrails ou Gaia GPS, exporte a atividade como GPX ou KML e escolha o arquivo em Registrar → Trilha, travessia ou montanha.</p>
       <div class="btns" style="margin-top:4px">
         <button type="button" class="btn" id="exRemove">Remover dados de exemplo</button>
@@ -792,7 +821,6 @@ const PEAKS=[
   ["Mont Blanc","Chamonix","França/Itália",4806],["Matterhorn","Zermatt","Suíça/Itália",4478],["Toubkal","Atlas","Marrocos",4167],["Fitz Roy","El Chaltén","Argentina",3405],["Cerro Torre","El Chaltén","Argentina",3128],
   ["Kosciuszko","Nova Gales do Sul","Austrália",2228]
 ].map(([n,c,p,a])=>({n,c,p,a}));
-const peakBy=name=>PEAKS.find(p=>norm(p.n)===norm(name));
 const PAISES=["Brasil","Argentina","Chile","Peru","Bolívia","Equador","Colômbia","Venezuela","Uruguai","Paraguai","México","Estados Unidos","Canadá","Portugal","Espanha","França","Itália","Suíça","Áustria","Alemanha","Eslovênia","Reino Unido","Noruega","Islândia","Grécia","Turquia","Marrocos","Tanzânia","Quênia","Nepal","Índia","Paquistão","China","Japão","Rússia","Geórgia","Indonésia","Austrália","Nova Zelândia","Antártida"];
 const SYSTEMS={
   br:{n:"Brasileiro (CBME)",s:"BR"},
@@ -931,7 +959,7 @@ function removeSamples(){state.ascents=state.ascents.filter(a=>!a.exemplo);state
 /* ================= montanhas, metas e listas ================= */
 function mountains(){
   const m=new Map();
-  const touch=(name,cidade,pais,alt,data,kind,cume)=>{if(!name)return;const k=norm(name),cat=peakBy(name);
+  const touch=(name,cidade,pais,alt,data,kind,cume)=>{if(!name)return;const k=pk(name),cat=peakBy(name);
     const e=m.get(k)||{n:name,cidade:cidade||(cat?cat.c:""),pais:pais||(cat?cat.p:""),alt:0,vias:0,trilhas:0,first:data,last:data,cume:null};
     e.alt=Math.max(e.alt,+alt||0,e.alt?0:(cat?cat.a:0));if(!e.cidade&&cat)e.cidade=cat.c;
     e[kind]++;if(data<e.first)e.first=data;if(data>e.last)e.last=data;if(cume&&(!e.cume||data<e.cume))e.cume=data;m.set(k,e)};
@@ -939,8 +967,8 @@ function mountains(){
   state.treks.forEach(t=>touch(t.cume,t.cidade,t.pais,t.alt,t.data,"trilhas",!!t.cumeOk&&!!t.cume));
   return [...m.values()].sort((x,y)=>y.alt-x.alt);
 }
-function summitSet(){const s=new Set();mountains().forEach(m=>{if(m.cume)s.add(norm(m.n))});return s}
-function listProgress(id){const L=LISTAS[id],s=summitSet();const itens=L.itens.map(([n,al])=>{const done=s.has(norm(n))||al.some(a=>s.has(norm(a)));const pk=peakBy(n);return {n,done,a:pk?pk.a:null,p:pk?pk.p:""}});return {itens,feitos:itens.filter(i=>i.done).length}}
+function summitSet(){const s=new Set();mountains().forEach(m=>{if(m.cume)s.add(pk(m.n))});return s}
+function listProgress(id){const L=listas()[id],s=summitSet();const itens=L.itens.map(([n])=>{const m=peakBy(n);return {n,done:s.has(pk(n)),a:m?m.a:null,p:m?m.p:""}});return {itens,feitos:itens.filter(i=>i.done).length}}
 function metaValue(m){
   const inP=d=>!m.ano||String(d).startsWith(String(m.ano));
   const asc=state.ascents.filter(a=>inP(a.data)&&feita(a)),trk=state.treks.filter(t=>inP(t.data));
@@ -952,7 +980,7 @@ function metaValue(m){
     case "metros":return asc.reduce((s,a)=>s+(+a.ext||0),0);
     case "trilhas":return trk.length;
     case "km":return Math.round(trk.reduce((s,t)=>s+(+t.km||0),0)*10)/10;
-    case "cumes":{const s=new Set();state.ascents.filter(a=>inP(a.data)&&a.cume).forEach(a=>s.add(norm(a.local)));trk.filter(t=>t.cumeOk&&t.cume).forEach(t=>s.add(norm(t.cume)));return s.size}
+    case "cumes":{const s=new Set();state.ascents.filter(a=>inP(a.data)&&a.cume).forEach(a=>s.add(pk(a.local)));trk.filter(t=>t.cumeOk&&t.cume).forEach(t=>s.add(pk(t.cume)));return s.size}
     case "altitude":{let mx=0;state.ascents.filter(a=>inP(a.data)&&a.cume).forEach(a=>mx=Math.max(mx,+a.alt||0));trk.filter(t=>t.cumeOk).forEach(t=>mx=Math.max(mx,+t.alt||0));return mx}
     case "cadenas":return new Set(asc.filter(cadena).map(keyVia)).size;
     case "paises_esc":return new Set(asc.map(a=>norm(a.pais||"Brasil"))).size;
@@ -963,8 +991,26 @@ function metaValue(m){
 }
 /* nomes comparados sem acento, maiúscula ou pontuação; montanhas também pelos apelidos das listas */
 const nk=s=>norm(s).replace(/[^a-z0-9]+/g," ").trim()||norm(s);
-const PEAK_ALIAS=new Map(Object.values(LISTAS).flatMap(L=>L.itens.flatMap(([n,al])=>al.map(a=>[nk(a),nk(n)]))));
+/* catálogo importado (CAT), montanhas do app + catálogo (MTS), busca por nome ou apelido e listas de cumes */
+let CAT={vias:[],trilhas:[],montanhas:[]},PEAK_ALIAS=new Map(),PEAK_IDX=new Map(),MTS=[],LST=LISTAS;
 const pk=s=>PEAK_ALIAS.get(nk(s))||nk(s);
+const peakBy=name=>PEAK_IDX.get(pk(name));
+const listas=()=>LST;
+function indexCat(){
+  PEAK_ALIAS=new Map(Object.values(LISTAS).flatMap(L=>L.itens.flatMap(([n,al])=>al.map(a=>[nk(a),nk(n)]))));
+  const cat=CAT.montanhas,nomes=new Set([...PEAKS,...cat].map(m=>nk(m.n)));
+  cat.forEach(m=>{const c=pk(m.n);(m.al||[]).forEach(a=>{const k=nk(a);if(k!==c&&!nomes.has(k)&&!PEAK_ALIAS.has(k))PEAK_ALIAS.set(k,c)})});
+  /* a montanha da planilha substitui a do app quando o nome e o país batem */
+  const troca=p=>cat.some(m=>pk(m.n)===pk(p.n)&&norm(p.p).split("/").includes(norm(m.p))),app=PEAKS.filter(p=>!troca(p));
+  MTS=[...app,...cat];PEAK_IDX=new Map();MTS.forEach(m=>{const k=pk(m.n);if(!PEAK_IDX.has(k))PEAK_IDX.set(k,m)});
+  LST={...LISTAS};
+  [...cat].sort((a,b)=>b.a-a.a).forEach(m=>(m.ls||[]).forEach(nome=>{
+    const igual=Object.keys(LISTAS).find(i=>nk(LISTAS[i].n)===nk(nome)),id=igual||"c:"+nk(nome);
+    if(!LST[id])LST[id]={n:nome,d:"Lista criada pelo seu catálogo.",itens:[]};
+    else if(igual&&LST[id]===LISTAS[id])LST[id]={...LISTAS[id],itens:[...LISTAS[id].itens]};
+    if(!LST[id].itens.some(([n])=>pk(n)===pk(m.n)))LST[id].itens.push([m.n,m.al||[]])}));
+}
+indexCat();
 const mesmaVia=(m,a)=>nk(a.via)===nk(m.nome)&&(!m.local||pk(a.local)===pk(m.local));
 function metaTitle(m){
   const T=META_TIPOS[m.tipo],ano=m.ano?` em ${m.ano}`:"";
@@ -1113,7 +1159,7 @@ function goalCards(){
   const cards=[];
   for(const m of state.objetivos.metas){const {p,txt}=metaProg(m);cards.push(`<a class="card goal ${p>=1?"done":""}" href="#objetivos"><h4>${esc(metaTitle(m))}</h4><div class="meter"><i style="width:${p*100}%"></i></div><span class="val">${esc(txt)}</span></a>`)}
   const pj=[...projetos().values()];if(pj.length)cards.push(`<a class="card goal" href="#objetivos"><h4>${pj.length===1?"Projeto em aberto":"Projetos em aberto"}</h4><span class="val">${esc(pj.map(x=>x.a.via).slice(0,3).join(", "))}${pj.length>3?` e mais ${pj.length-3}`:""}</span></a>`);
-  for(const id of state.objetivos.listas){const L=LISTAS[id];if(!L)continue;const pr=listProgress(id),p=pr.feitos/pr.itens.length;cards.push(`<a class="card goal ${p>=1?"done":""}" href="#objetivos"><h4>${esc(L.n)}</h4><div class="meter"><i style="width:${p*100}%"></i></div><span class="val">${pr.feitos} de ${pr.itens.length} cumes</span></a>`)}
+  for(const id of state.objetivos.listas){const L=listas()[id];if(!L)continue;const pr=listProgress(id),p=pr.feitos/pr.itens.length;cards.push(`<a class="card goal ${p>=1?"done":""}" href="#objetivos"><h4>${esc(L.n)}</h4><div class="meter"><i style="width:${p*100}%"></i></div><span class="val">${pr.feitos} de ${pr.itens.length} cumes</span></a>`)}
   if(abgm()){const a=abgmPct();cards.push(`<a class="card goal" href="#abgm"><h4>Homologação ABGM · ${abgm()==="mon"?"Guia de Montanha":"Guia de Escalada"}</h4><div class="meter"><i style="width:${a.pct}%"></i></div><span class="val">${a.pct}% · ${a.done} de ${a.total} requisitos</span></a>`)}
   return cards;
 }
@@ -1141,7 +1187,7 @@ function renderObjetivos(){
   const pj=[...projetos().values()].sort((x,y)=>y.ult.localeCompare(x.ult));
   $("projList").innerHTML=pj.length?pj.map(({a,tent,dias,ult})=>`<div class="metarow"><div style="min-width:0"><b style="font-size:14px">${esc(a.via)}</b> <span class="mono" style="font-size:13px">${esc(gradeStr(a))}</span><div class="muted" style="font-size:13px">${esc(a.local)} · ${plural(tent,"tentativa","tentativas")} em ${plural(dias,"dia","dias")} · última em ${fmtDate(ult)}</div></div>${projBtns(a)}</div>`).join("")
     :`<p class="muted" style="margin:6px 0 0;font-size:14px">Nenhum projeto. Para abrir um, registre a via com o estilo Projeto.</p>`;
-  $("listBox").innerHTML=Object.entries(LISTAS).map(([id,L])=>{const on=state.objetivos.listas.includes(id),pr=listProgress(id);
+  $("listBox").innerHTML=Object.entries(listas()).map(([id,L])=>{const on=state.objetivos.listas.includes(id),pr=listProgress(id);
     return `<div class="card obj"><label class="chk" style="font-size:15px"><input type="checkbox" data-lista="${id}" ${on?"checked":""}> <b>${esc(L.n)}</b> <span class="muted">· ${pr.feitos} de ${pr.itens.length}</span></label><p class="muted" style="margin:0;font-size:13px">${esc(L.d)}</p>${on?`<div class="listgrid">${pr.itens.map(i=>`<div class="peakitem ${i.done?"ok":""}"><span>${i.done?"✓ ":""}${esc(i.n)}</span><span class="mono">${i.a?nf(i.a)+" m":""}</span></div>`).join("")}</div>`:""}</div>`}).join("");
   $("ob-abgm").value=abgm()||"";$("ob-abgmLink").hidden=!abgm();
 }
@@ -1167,7 +1213,10 @@ const ANO_PADRAO=TODAY.getMonth()>=10?YEAR+1:YEAR;
     el("ano").value=T.k==="num"?String(ANO_PADRAO):"";F.querySelectorAll("[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"))};
   el("tipo").addEventListener("change",()=>{el("nome").value="";el("local").value="";el("alvo").value="";ajusta()});
   el("sis").addEventListener("change",graus);
-  el("nome").addEventListener("change",()=>{if(el("tipo").value!=="via_esp"||el("local").value)return;const a=[...state.ascents].reverse().find(x=>nk(x.via)===nk(el("nome").value));if(a)el("local").value=a.local});
+  el("nome").addEventListener("change",()=>{
+    const ct={via_esp:"vias",trilha_esp:"trilhas"}[el("tipo").value],x=ct&&acha(ct,el("nome").value.trim());
+    if(x){el("nome").value=x.n;if(ct==="vias")el("local").value=x.l;return}
+    if(el("tipo").value!=="via_esp"||el("local").value)return;const a=[...state.ascents].reverse().find(x=>nk(x.via)===nk(el("nome").value));if(a)el("local").value=a.local});
   F.addEventListener("submit",e=>{e.preventDefault();
     const tipo=el("tipo").value,T=META_TIPOS[tipo],m={id:0,tipo,ano:el("ano").value?+el("ano").value:null};
     const falta=(n,msg)=>{el(n).setAttribute("aria-invalid","true");el(n).focus();toast(msg)};
@@ -1176,7 +1225,7 @@ const ANO_PADRAO=TODAY.getMonth()>=10?YEAR+1:YEAR;
     else if(T.k==="grau"){m.sis=el("sis").value;m.grau=el("grau").value}
     else{m.nome=el("nome").value.trim();if(!m.nome)return falta("nome",F.querySelector('[data-c="nome"] label').textContent+"?");if(T.k==="via")m.local=el("local").value.trim();
       /* adota a grafia de quem já está registrado ou no catálogo */
-      const c=T.k==="via"?state.ascents.find(a=>mesmaVia(m,a)):T.k==="trilha"?state.treks.find(t=>nk(t.nome)===nk(m.nome)):PEAKS.find(p=>pk(p.n)===pk(m.nome));
+      const cv=x=>x&&{via:x.n,local:x.l,nome:x.n},c=T.k==="via"?state.ascents.find(a=>mesmaVia(m,a))||cv(CAT.vias.find(x=>mesmaVia(m,{via:x.n,local:x.l}))):T.k==="trilha"?state.treks.find(t=>nk(t.nome)===nk(m.nome))||cv(CAT.trilhas.find(x=>nk(x.n)===nk(m.nome))):peakBy(m.nome);
       if(c){m.nome=T.k==="via"?c.via:T.k==="trilha"?c.nome:c.n;if(T.k==="via"&&m.local)m.local=c.local}}
     if(state.objetivos.metas.some(x=>metaTitle(x)===metaTitle(m))){toast("Essa meta já está na lista");return}
     m.id=nextId();state.objetivos.metas.push(m);el("nome").value="";el("local").value="";el("alvo").value="";
@@ -1358,7 +1407,7 @@ function renderEstatisticas(){
 
 /* ================= explorador de métricas ================= */
 const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-const ufOf=c=>{const m=String(c||"").match(/[–—\-\/,]\s*([A-Za-z]{2})\s*$/);return m?m[1].toUpperCase():""};
+const ufOf=c=>{const m=String(c||"").match(/(?:^|[–—\-\/,])\s*([A-Za-z]{2})\s*$/);return m?m[1].toUpperCase():""};
 const isBR=x=>norm(x.pais||"Brasil")==="brasil";
 const gradeKey=a=>(a.sistema||"br")==="br"?(a.crux||""):(a.grau?`${a.grau} ${SYSTEMS[a.sistema].s}`:"");
 const GRADE_ORDER=[...CRUX,...Object.entries(SYSTEMS).filter(([k])=>k!=="br").flatMap(([,v])=>v.g.map(g=>`${g} ${v.s}`))];
@@ -1486,6 +1535,264 @@ $("x-limpar").addEventListener("click",()=>{XF.forEach(i=>$(i).value="");renderE
 $("xPresets").addEventListener("click",e=>{const b=e.target.closest("[data-xm]");if(!b)return;$("x-met").value=b.dataset.xm;$("x-grp").value=b.dataset.xg;renderExplorer()});
 $("xRep").addEventListener("click",e=>{const b=e.target.closest("[data-vervia]");if(!b)return;const a=state.ascents.find(x=>x.id===+b.dataset.vervia);["fTipo","fSit","fAno","fPais","fConta"].forEach(i=>$(i).value="");$("q").value=a.via;location.hash="vias"});
 
+/* ================= leitura de planilhas (.xlsx e .csv), sem biblioteca ================= */
+const LIM_ARQ=20*1048576,LIM_XML=80*1048576;
+async function unzip(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=buf.byteLength-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error("Este arquivo não é uma planilha .xlsx válida.");
+  const n=dv.getUint16(e+10,true),out=new Map();let p=dv.getUint32(e+16,true);
+  for(let i=0;i<n;i++){
+    const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),us=dv.getUint32(p+24,true),nl=dv.getUint16(p+28,true),off=dv.getUint32(p+42,true);
+    out.set(new TextDecoder().decode(u8.subarray(p+46,p+46+nl)).replace(/^\//,"").toLowerCase(),{m,cs,us,off});
+    p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+  }
+  return async nome=>{
+    const f=out.get(nome.replace(/^\//,"").toLowerCase());if(!f)return null;
+    if(f.us>LIM_XML)throw new Error("A planilha é grande demais para abrir aqui.");
+    const ini=f.off+30+dv.getUint16(f.off+26,true)+dv.getUint16(f.off+28,true),d=u8.subarray(ini,ini+f.cs);
+    if(f.m===0)return new TextDecoder().decode(d);
+    if(!window.DecompressionStream)throw new Error("Este navegador não lê .xlsx. Atualize o sistema do aparelho ou salve a planilha como CSV.");
+    return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+  };
+}
+async function lerXlsx(buf){
+  const abre=await unzip(buf),xml=async n=>{const t=await abre(n);return t?new DOMParser().parseFromString(t,"application/xml"):null},tags=(x,n)=>x?[...x.getElementsByTagNameNS("*",n)]:[];
+  const wb=await xml("xl/workbook.xml");if(!wb)throw new Error("Este arquivo não é uma planilha .xlsx válida.");
+  const alvo=new Map(tags(await xml("xl/_rels/workbook.xml.rels"),"Relationship").map(r=>[r.getAttribute("Id"),r.getAttribute("Target")]));
+  /* texto da célula: junta os trechos com formatação e ignora a pronúncia (rPh) */
+  const txt=el=>tags(el,"t").filter(t=>t.parentNode.localName!=="rPh").map(t=>t.textContent).join("");
+  const ss=tags(await xml("xl/sharedStrings.xml"),"si").map(txt);
+  const abas=[];
+  for(const s of tags(wb,"sheet")){
+    const rid=s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")||s.getAttribute("r:id"),tg=alvo.get(rid);if(!tg||!/worksheets\//i.test(tg))continue;
+    const doc=await xml(tg.startsWith("/")?tg:"xl/"+tg),linhas=[];
+    tags(doc,"row").forEach((row,i)=>{
+      const l=[],nr=+row.getAttribute("r")||(linhas.length?linhas[linhas.length-1].nr+1:1);let prox=0;
+      tags(row,"c").forEach(c=>{
+        const ref=(c.getAttribute("r")||"").replace(/\d+/g,""),col=ref?[...ref].reduce((a,x)=>a*26+x.charCodeAt(0)-64,0)-1:prox;prox=col+1;
+        const t=c.getAttribute("t"),v=tags(c,"v")[0];let val="";
+        if(t==="inlineStr")val=txt(c);else if(v){const x=v.textContent;val=t==="s"?ss[+x]||"":t==="str"?x:t==="b"||t==="e"?"":x===""?"":+x}
+        l[col]=typeof val==="string"?val.trim():val;
+      });
+      if(l.some(x=>x!==undefined&&x!==""))linhas.push({nr,l});
+    });
+    abas.push({nome:s.getAttribute("name"),linhas});
+  }
+  return abas;
+}
+function lerCsv(buf,nome){
+  let t;try{t=new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(_){t=new TextDecoder("windows-1252").decode(buf)}
+  t=t.replace(/^﻿/,"");
+  const l1=t.slice(0,(t+"\n").indexOf("\n")),sep=[";","\t",","].sort((a,b)=>l1.split(b).length-l1.split(a).length)[0];
+  const linhas=[];let l=[],c="",q=false;
+  const fimC=()=>{l.push(c.trim());c=""},fimL=()=>{fimC();linhas.push({nr:linhas.length+1,l});l=[]};
+  for(let i=0;i<t.length;i++){const x=t[i];
+    if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x==='"'&&!c.trim())q=true;else if(x===sep)fimC();else if(x==="\n")fimL();else if(x!=="\r")c+=x}
+  if(c||l.length)fimL();
+  return [{nome,linhas:linhas.filter(r=>r.l.some(Boolean))}];
+}
+async function lerPlanilha(f){
+  if(f.size>LIM_ARQ)throw new Error("A planilha passa de 20 MB. Divida em arquivos menores.");
+  const buf=await f.arrayBuffer(),b=new Uint8Array(buf.slice(0,4));
+  if(b[0]===0x50&&b[1]===0x4b)return lerXlsx(buf);
+  if(b[0]===0xd0&&b[1]===0xcf)throw new Error("Planilha no formato antigo (.xls) ou com senha. Salve como .xlsx, sem senha, e tente de novo.");
+  return lerCsv(buf,f.name);
+}
+
+/* ================= planilha → catálogo ================= */
+/* título da coluna sem acento, unidade e asterisco; + e − viram palavras */
+const hk=s=>norm(String(s??"").replace(/\([^)]*\)/g,"").replace(/\+/g," mais ").replace(/[−–—-]/g," menos ")).replace(/[^a-z0-9]+/g," ").trim();
+const PLAN={
+  vias:{n:"Vias",um:"via",ob:["via","setor ou montanha"],col:["cidade ou regiao","uf","pais","tipo","sistema","graduacao","extensao","enfiadas","protecao","rocha","altitude do cume","fonte"]},
+  trilhas:{n:"Trilhas",um:"trilha",ob:["nome","cidade ou regiao"],col:["uf","pais","tipo","montanha ou cume","distancia","desnivel mais","desnivel menos","duracao","dias","altitude maxima","esforco","grau alpino","fonte"]},
+  montanhas:{n:"Montanhas",um:"montanha",ob:["montanha","altitude"],col:["cidade ou regiao","uf","pais","serra ou cordilheira","outros nomes","lista de cumes","fonte"]}
+};
+const COLN={via:"Via","setor ou montanha":"Setor ou montanha",nome:"Nome","cidade ou regiao":"Cidade ou região",montanha:"Montanha",altitude:"Altitude (m)"};
+const ROM=["","I","II","III","IV","V","VI","VII","VIII","IX","X"],romN=c=>ROM.indexOf(String(c).match(/^[IVX]*/)[0]);
+/* graduação escrita como no croqui → campos do app; null = não reconhecida */
+function parseGrau(txt,s){
+  const g=String(txt).replace(/[−–—]/g,"-").replace(/\s+/g," ").trim();if(!g)return {};
+  if(s!=="br"){const l=SYSTEMS[s].g,x=g.replace(/\s/g,"").toLowerCase(),a=l.find(v=>v.toLowerCase()===x)||(s==="alp"&&x==="ed"?"ED1":null);return a?{grau:a}:null}
+  const o={E:"",D:"",geral:null,crux:""};
+  for(const k of g.replace(/\s+sup\b/gi,"sup").split(/[\s,/]+/)){
+    let m;
+    if(m=k.match(/^([ED])([1-7])$/i)){o[m[1].toUpperCase()]=m[1].toUpperCase()+m[2]}
+    else if(/^[AC]\d\+?$/i.test(k))continue; /* artificial: fica só no texto original */
+    else if((m=k.match(/^(\d{1,2})[º°ªo](sup)?$/i))&&+m[1]>=1&&+m[1]<=10)o.geral=+m[1];
+    else if((m=k.match(/^(\d{1,2})(sup|[abc])$/i))&&ROM[+m[1]]&&!o.crux){const c=CRUX.find(v=>v.toLowerCase()===(ROM[+m[1]]+m[2]).toLowerCase());if(!c)return null;o.crux=c}
+    else if(/^\d{1,2}$/.test(k)&&+k>=1&&+k<=10&&!o.geral)o.geral=+k;
+    else{const c=CRUX.find(v=>v.toLowerCase()===k.toLowerCase());if(!c||o.crux)return null;o.crux=c}
+  }
+  if(o.E>"E5")return null;
+  if(!o.geral&&!o.crux)return null;
+  if(!o.geral)o.geral=romN(o.crux);
+  if(!o.crux)o.crux=CRUX.find(c=>romN(c)===o.geral);
+  return o;
+}
+/* número de célula ou texto em português; dec = aceita casas decimais */
+function parseNum(v,dec){
+  if(v===""||v==null)return null;if(typeof v==="number")return dec?Math.round(v*100)/100:Math.round(v);
+  let s=String(v).replace(/\s*(metros|horas|dias|km|m|h)\.?$/i,"").replace(/\s/g,"");
+  if(!dec&&/^\d{1,3}([.,]\d{3})+$/.test(s))s=s.replace(/[.,]/g,"");
+  else if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");
+  const n=+s;return s!==""&&isFinite(n)?(dec?n:Math.round(n)):NaN;
+}
+function lerCatalogo(abas){
+  const novo={vias:[],trilhas:[],montanhas:[]},erros=[],avisos=[],visto=new Map();let achou=false;
+  for(const aba of abas){
+    if(!aba.linhas.length)continue;
+    const cab=aba.linhas[0].l.map(hk),tipo=cab.includes("via")?"vias":cab.includes("montanha")?"montanhas":cab.includes("nome")?"trilhas":null;if(!tipo)continue;
+    const P=PLAN[tipo],falta=P.ob.filter(c=>!cab.includes(c));
+    if(falta.length){erros.push(`Aba ${aba.nome}: falta a coluna “${COLN[falta[0]]}”. Use os títulos do modelo.`);continue}
+    achou=true;const ix=new Map([...P.ob,...P.col].map(c=>[c,cab.indexOf(c)]));
+    for(const {nr,l} of aba.linhas.slice(1)){
+      const bruto=c=>{const i=ix.get(c);return i<0||l[i]===undefined?"":l[i]},t=c=>String(bruto(c)).trim(),onde=`${aba.nome}, linha ${nr}`;
+      const n=t(P.ob[0]);if(/^exemplo\s*:/i.test(n))continue;
+      const vazio=P.ob.find(c=>!t(c));if(vazio){erros.push(`${onde}: falta “${COLN[vazio]}”${n?` em ${n}`:""}.`);continue}
+      const tit=c=>String(aba.linhas[0].l[ix.get(c)]??c).replace(/\s*\*$/,"");
+      const aviso=m=>avisos.push(`${onde} (${n}): ${m}`);
+      const num=(c,dec,max)=>{const v=parseNum(bruto(c),dec);if(v===null)return 0;if(isNaN(v)||v<0||v>max){aviso(`${tit(c)} “${t(c)}” não é um número válido e ficou vazio.`);return 0}return v};
+      const lista=(c,ops,alias={})=>{const v=nk(t(c));if(!t(c))return "";const a=alias[v]||v,o=ops.find(([,r])=>nk(r)===a)||ops.find(([,r])=>nk(r).startsWith(a+" "));if(!o){aviso(`${tit(c)} “${t(c)}” não está na lista e ficou vazio.`);return ""}return o[0]};
+      const p=t("pais")||"Brasil",uf=t("uf").toUpperCase(),cid=t("cidade ou regiao"),c=norm(p)==="brasil"&&uf&&ufOf(cid)!==uf?[cid,uf].filter(Boolean).join(" – "):cid,f=t("fonte");
+      let it;
+      if(tipo==="vias"){
+        const s=lista("sistema",Object.entries(SYSTEMS).map(([k,v])=>[k,v.n]),{brasileiro:"brasileiro cbme",alpino:"alpino f a abo",yds:"americano yds",americano:"americano yds"})||"br",gt=t("graduacao"),g=parseGrau(gt,s);
+        if(!g)aviso(`graduação “${gt}” não foi reconhecida; o texto fica guardado, mas não entra nos filtros.`);
+        it=Object.assign({n,l:t("setor ou montanha"),c,p,t:lista("tipo",Object.entries(TIPO)),s,gt,ext:num("extensao",false,9000),enf:num("enfiadas",false,200),prot:lista("protecao",[["fixa","Fixa"],["mista","Mista"],["movel","Móvel"]]),rocha:lista("rocha",ROCHAS.map(r=>[r,r])),alt:num("altitude do cume",false,9000),f},g||{});
+      }else if(tipo==="trilhas"){
+        it={n,c,p,t:lista("tipo",Object.entries(TTIPO)),m:t("montanha ou cume"),km:num("distancia",true,5000),up:num("desnivel mais",false,50000),down:num("desnivel menos",false,50000),h:num("duracao",true,5000),dias:num("dias",false,365),alt:num("altitude maxima",false,9000),cls:lista("esforco",CLASSES.map(x=>[x.id,x.n])),alp:(t("grau alpino")&&(parseGrau(t("grau alpino"),"alp")||{}).grau)||"",f};
+        if(t("grau alpino")&&!it.alp)aviso(`grau alpino “${t("grau alpino")}” não foi reconhecido e ficou vazio.`);
+        if(!it.cls)it.cls=suggestClass(it)||"";
+      }else{
+        const a=num("altitude",false,9000);if(!a){erros.push(`${onde}: altitude inválida em ${n}.`);continue}
+        const sep=x=>t(x).split(/[;\n]/).map(y=>y.trim()).filter(Boolean);
+        it={n,a,c,p,serra:t("serra ou cordilheira"),al:sep("outros nomes"),ls:sep("lista de cumes"),f};
+      }
+      const k=tipo+"|"+catKey(tipo,it);
+      if(visto.has(k)){aviso(`repetida na linha ${visto.get(k).nr}; vale a última.`);const v=visto.get(k);novo[tipo][v.i]=it;v.nr=nr}else{visto.set(k,{i:novo[tipo].length,nr});novo[tipo].push(it)}
+    }
+  }
+  if(!achou&&!erros.length)throw new Error("Não encontrei as colunas do modelo. A primeira linha precisa ter os títulos, como Via e Setor ou montanha.");
+  return {novo,erros,avisos};
+}
+
+/* ================= catálogo ================= */
+const catKey=(tipo,x)=>tipo==="vias"?nk(x.n)+"|"+nk(x.l):tipo==="trilhas"?nk(x.n)+"|"+nk(x.c.replace(/\s*–\s*[A-Z]{2}$/,"")):nk(x.n)+"|"+nk(x.p.split("/")[0]);
+const catTotal=()=>CAT.vias.length+CAT.trilhas.length+CAT.montanhas.length;
+const saveCat=()=>store.set("catalogo",CAT);
+const catValido=c=>({vias:[],trilhas:[],montanhas:[],...Object.fromEntries(["vias","trilhas","montanhas"].map(k=>[k,c&&Array.isArray(c[k])?c[k].filter(x=>x&&typeof x.n==="string"):[]]))});
+let impPend=null;
+function fechaImport(){impPend=null;$("cImp").hidden=true;$("cImp").innerHTML=""}
+function mostraImport(nome){
+  const {novo,erros,avisos}=impPend,tot=Object.values(novo).reduce((s,l)=>s+l.length,0),li=l=>`<ul>${l.slice(0,40).map(x=>`<li>${esc(x)}</li>`).join("")}${l.length>40?`<li>e mais ${l.length-40}</li>`:""}</ul>`;
+  const res=Object.entries(PLAN).filter(([k])=>novo[k].length).map(([k,P])=>{const tem=new Set(CAT[k].map(x=>catKey(k,x))),at=novo[k].filter(x=>tem.has(catKey(k,x))).length,nv=novo[k].length-at;
+    return `<li><b>${P.n}:</b> ${[nv?plural(nv,"nova","novas"):"",at?plural(at,"atualizada","atualizadas"):""].filter(Boolean).join(" e ")}</li>`}).join("");
+  $("cImp").innerHTML=`<h3>Conferir antes de importar</h3><p class="muted">${esc(nome)}</p>${tot?`<ul>${res}</ul>`:`<p>Nenhuma linha para importar. As linhas que começam com “Exemplo:” são ignoradas.</p>`}
+    ${erros.length?`<details class="list" open><summary>${plural(erros.length,"linha fica de fora","linhas ficam de fora")}</summary>${li(erros)}</details>`:""}${avisos.length?`<details class="list"><summary>${plural(avisos.length,"aviso","avisos")}</summary>${li(avisos)}</details>`:""}
+    ${tot&&catTotal()?`<label class="chk"><input type="checkbox" id="cTroca"> Apagar o catálogo atual (${plural(catTotal(),"item","itens")}) antes de importar</label>`:""}
+    <div class="btns">${tot?`<button type="button" class="btn primary" id="cOk">Importar ${plural(tot,"item","itens")}</button>`:""}<button type="button" class="btn" id="cNo">${tot?"Cancelar":"Fechar"}</button></div>`;
+  $("cImp").hidden=false;
+}
+$("cFile").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;fechaImport();
+  try{impPend=lerCatalogo(await lerPlanilha(f));mostraImport(f.name)}catch(err){impPend=null;$("cImp").innerHTML=`<p><b>Não consegui importar ${esc(f.name)}.</b> ${esc(err.message||"")}</p><div class="btns"><button type="button" class="btn" id="cNo">Fechar</button></div>`;$("cImp").hidden=false}});
+$("cImp").addEventListener("click",async e=>{
+  if(e.target.id==="cNo")return fechaImport();
+  if(e.target.id!=="cOk"||!impPend)return;
+  const antes=new Set(Object.keys(listas())),base=$("cTroca")&&$("cTroca").checked?catValido(null):CAT,nv={};let n=0;
+  for(const k of Object.keys(PLAN)){const m=new Map(base[k].map(x=>[catKey(k,x),x]));impPend.novo[k].forEach(x=>{m.set(catKey(k,x),x);n++});nv[k]=[...m.values()]}
+  const velho=CAT;CAT=nv;
+  try{await saveCat()}catch(_){CAT=velho;toast("Não consegui salvar. Verifique o espaço do aparelho.");return}
+  indexCat();const novas=Object.keys(listas()).filter(id=>!antes.has(id));novas.forEach(id=>{if(!state.objetivos.listas.includes(id))state.objetivos.listas.push(id)});
+  if(novas.length)save();const aba=Object.keys(PLAN).find(k=>impPend.novo[k].length);if(aba)cAba=aba;fechaImport();refreshLists();limpaCat();renderCatalogo();
+  toast(`${plural(n,"item importado","itens importados")}.${novas.length?` ${plural(novas.length,"lista criada","listas criadas")} em Objetivos.`:""}`);
+});
+$("cModelo").addEventListener("click",async()=>{try{const r=await fetch("modelos/livro-de-cume-modelo.xlsx");if(!r.ok)throw 0;if(await saveFile("livro-de-cume-modelo.xlsx",await r.blob()))toast("Modelo baixado. Preencha e volte para importar.")}catch(_){toast("Não consegui baixar o modelo. Tente com internet.")}});
+$("cApaga").addEventListener("click",()=>{$("cApagaMsg").hidden=false});
+$("cApagaNao").addEventListener("click",()=>{$("cApagaMsg").hidden=true});
+$("cApagaSim").addEventListener("click",async()=>{CAT=catValido(null);await saveCat().catch(()=>{});indexCat();$("cApagaMsg").hidden=true;refreshLists();renderCatalogo();toast("Catálogo apagado. Seus registros e metas continuam.")});
+
+/* ---------- tela ---------- */
+let cAba="vias",cMax=40,catRows=[];
+const CF=["c-q","c-sit","c-pais","c-uf","c-tipo","c-grau","c-lista"];
+function limpaCat(){CF.forEach(i=>$(i).value="");cMax=40}
+const viaObj=c=>({via:c.n,local:c.l,cidade:c.c,pais:c.p,tipo:c.t||"tradicional",sistema:c.s,grau:c.grau||"",geral:c.geral,crux:c.crux,E:c.E,D:c.D,ext:c.ext,enf:c.enf,alt:c.alt,prot:c.prot,rocha:c.rocha});
+const catGrade=c=>c.gt?c.gt+(c.s==="br"?"":" "+SYSTEMS[c.s].s):"";
+const catGK=c=>c.s==="br"?(c.crux||""):(c.grau?`${c.grau} ${SYSTEMS[c.s].s}`:"");
+/* situação de cada item diante dos registros e das metas */
+function catSit(tipo){
+  const ms=state.objetivos.metas;
+  if(tipo==="vias"){
+    const m=new Map(),k=(v,l)=>nk(v)+"|"+pk(l),pj=new Set([...projetos().values()].map(p=>k(p.a.via,p.a.local)));
+    state.ascents.filter(feita).forEach(a=>{const x=k(a.via,a.local);m.set(x,(m.get(x)||0)+1)});
+    return c=>({v:m.get(k(c.n,c.l))||0,pj:pj.has(k(c.n,c.l)),meta:ms.some(x=>x.tipo==="via_esp"&&mesmaVia(x,{via:c.n,local:c.l}))});
+  }
+  if(tipo==="trilhas"){const m=new Map();state.treks.forEach(t=>m.set(nk(t.nome),(m.get(nk(t.nome))||0)+1));return c=>({v:m.get(nk(c.n))||0,meta:ms.some(x=>x.tipo==="trilha_esp"&&nk(x.nome)===nk(c.n))})}
+  const s=summitSet();return c=>({v:s.has(pk(c.n))?1:0,meta:ms.some(x=>x.tipo==="cume_esp"&&pk(x.nome)===pk(c.n))});
+}
+function renderCatalogo(){
+  const itens=cAba==="montanhas"?[...MTS].sort((a,b)=>b.a-a.a):[...CAT[cAba]].sort((a,b)=>a.n.localeCompare(b.n,"pt-BR")),sit=catSit(cAba);
+  document.querySelectorAll("[data-cab]").forEach(b=>{const k=b.dataset.cab,n=k==="montanhas"?MTS.length:CAT[k].length;b.setAttribute("aria-pressed",k===cAba);b.textContent=`${PLAN[k].n} (${nf(n)})`});
+  document.querySelectorAll("#v-catalogo [data-so]").forEach(x=>x.hidden=!x.dataset.so.split(" ").includes(cAba));
+  const uniq=f=>[...new Set(itens.map(f).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR")).map(v=>[v,v]);
+  fillSel("c-sit","Todas",[["nunca",cAba==="montanhas"?"Cume por fazer":"Nunca feitas"],["feita",cAba==="montanhas"?"Cume feito":"Já feitas"],["meta","Nas metas"],...(cAba==="vias"?[["projeto","Em projeto"]]:[])]);
+  fillSel("c-pais","Todos",uniq(x=>x.p));fillSel("c-uf","Todos",uniq(x=>norm(x.p).includes("brasil")?ufOf(x.c):""));
+  fillSel("c-tipo","Todos",cAba==="vias"?Object.entries(TIPO):cAba==="trilhas"?Object.entries(TTIPO):[]);
+  const gs=new Set(cAba==="vias"?itens.map(catGK):[]);fillSel("c-grau","Todas",GRADE_ORDER.filter(g=>gs.has(g)).map(g=>[g,g]));
+  fillSel("c-lista","Todas",cAba==="montanhas"?Object.entries(listas()).map(([id,L])=>[id,L.n]):[]);
+  const q=nk($("c-q").value),[,si,pais,uf,tipo,grau,lst]=CF.map(i=>$(i).value),daLista=lst?new Set(listas()[lst].itens.map(([n])=>pk(n))):null;
+  const r=itens.map(x=>({x,s:sit(x)})).filter(({x,s})=>(!q||nk([x.n,x.l,x.c,x.p,x.m,x.serra,...(x.al||[])].join(" ")).includes(q))&&(!pais||x.p===pais)&&(!uf||ufOf(x.c)===uf)&&(!tipo||x.t===tipo)&&(!grau||catGK(x)===grau)&&(!daLista||daLista.has(pk(x.n)))
+    &&(!si||(si==="nunca"?!s.v:si==="feita"?s.v>0:si==="meta"?s.meta:s.pj)));
+  catRows=r.map(y=>y.x);
+  $("cVazio").hidden=itens.length>0;$("cLista").hidden=$("cFiltros").hidden=!itens.length;$("cApagaBox").hidden=!catTotal();
+  $("cCount").textContent=itens.length?`${plural(r.length,"resultado","resultados")}${r.length<itens.length?` de ${nf(itens.length)}`:""}`:"";
+  const fato=(t,v)=>v?`<span><em>${t}</em> <b class="mono">${v}</b></span>`:"";
+  $("cLista").innerHTML=r.length?r.slice(0,cMax).map(({x,s},i)=>{
+    const v=cAba==="vias",t=cAba==="trilhas",m=cAba==="montanhas";
+    const fatos=v?fato("Extensão",x.ext&&nf(x.ext)+" m")+fato("Enfiadas",x.enf):t?fato("Distância",x.km&&nf(x.km,1)+" km")+fato("Desnível",(x.up||x.down)&&`+${nf(x.up)} / −${nf(x.down)} m`)+fato("Duração",x.h&&nf(x.h,1)+" h")+fato("Dias",x.dias)+fato("Alt. máx.",x.alt&&nf(x.alt)+" m"):"";
+    const tags=[s.v?`<span class="tag okc">${m?"▲ Cume feito":s.v>1?`Feita ${s.v}×`:"Feita"}</span>`:"",s.pj?`<span class="tag pend">Em projeto</span>`:"",s.meta?`<span class="tag rep">Na meta</span>`:"",...(v?[TIPO[x.t],x.prot&&PROT[x.prot],x.rocha]:t?[TTIPO[x.t],clsName(x.cls),x.alp&&"Grau alpino "+x.alp,x.m&&"▲ "+x.m]:[x.serra,...(x.ls||[])]).filter(Boolean).map(y=>`<span class="tag">${esc(y)}</span>`)].join("");
+    const dir=v?catGrade(x):m?nf(x.a)+" m":"";
+    return `<article class="card item trek"><div style="min-width:0"><h3>${esc(x.n)}</h3><div class="where">${esc([x.l,placeStr(x.c,x.p)].filter(Boolean).join(" · "))}${x.al&&x.al.length?` · também ${esc(x.al.join(", "))}`:""}</div>${fatos?`<div class="facts">${fatos}</div>`:""}<div class="tags">${tags}</div>${x.f?`<p class="muted" style="margin:8px 0 0;font-size:12px">Fonte: ${esc(x.f)}</p>`:""}</div>
+      <div class="right">${dir?`<span class="grade">${esc(dir)}</span>`:""}<div class="act"><button type="button" class="btn small primary" data-creg="${i}">Registrar</button>${s.meta||s.v?"":`<button type="button" class="btn small" data-cmeta="${i}">Quero fazer</button>`}</div></div></article>`}).join("")+(r.length>cMax?`<button type="button" class="btn" id="cMais">Mostrar mais ${Math.min(40,r.length-cMax)}</button>`:""):`<div class="empty">Nada encontrado com esses filtros.<br><button type="button" class="btn" id="cLimpa">Limpar filtros</button></div>`;
+}
+CF.forEach(i=>$(i).addEventListener(i==="c-q"?"input":"change",()=>{cMax=40;renderCatalogo()}));
+document.querySelectorAll("[data-cab]").forEach(b=>b.addEventListener("click",()=>{cAba=b.dataset.cab;limpaCat();renderCatalogo()}));
+$("cLista").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="cMais"){cMax+=40;return renderCatalogo()}if(b.id==="cLimpa"){limpaCat();return renderCatalogo()}
+  if(b.dataset.creg)return startCat(cAba,catRows[+b.dataset.creg]);
+  if(b.dataset.cmeta){const x=catRows[+b.dataset.cmeta],m={id:nextId(),ano:null,nome:x.n,...(cAba==="vias"?{tipo:"via_esp",local:x.l}:cAba==="trilhas"?{tipo:"trilha_esp"}:{tipo:"cume_esp"})};
+    state.objetivos.metas.push(m);save();refreshLists();renderCatalogo();toast(`${x.n} entrou nas suas metas`)}
+});
+/* registro novo já preenchido pelo catálogo */
+function startCat(tipo,x){
+  if(editing)stopEdit(true);const via=tipo==="vias";setReg(via?"via":"trek");$(via?"formVia":"formTrek").reset();
+  setTimeout(()=>{if(via){$("i-via").value=x.n;fillVia(viaObj(x));previewVia()}else if(tipo==="trilhas")fillTrek(x);else{$("t-cume").value=x.n;$("t-cume").dispatchEvent(new Event("change"))}},0);
+  location.hash="registrar";
+}
+function fillTrek(x){
+  $("t-nome").value=x.n;$("t-tipo").value=x.t||"trilha";altBox();$("t-cume").value=x.m||"";$("t-uf").value=x.c;$("t-pais").value=x.p;$("t-dias").value=x.dias||1;
+  [["t-km","km"],["t-up","up"],["t-down","down"],["t-h","h"],["t-alt","alt"]].forEach(([i,k])=>$(i).value=x[k]||"");
+  $("t-alp").value=x.alp||"";$("t-cls").value=x.cls||"";userTouchedCls=!!x.cls;if(!x.cls)suggestTrek();previewTrek();
+}
+/* sugestões enquanto digita: seus registros e metas primeiro, depois o catálogo como “Nome · lugar” */
+const catVal=(tipo,x)=>`${x.n} · ${tipo==="vias"?x.l:x.c}`;
+const acha=(tipo,v)=>CAT[tipo].find(x=>catVal(tipo,x)===v);
+let sugProprias={vias:"",trilhas:""};
+function sugere(tipo,q){
+  const k=nk(q),l=k.length<2?[]:CAT[tipo].filter(x=>nk(catVal(tipo,x)).includes(k)).slice(0,40);
+  $(tipo==="vias"?"dl-vias":"dl-trilhas").innerHTML=sugProprias[tipo]+l.map(x=>`<option value="${esc(catVal(tipo,x))}">${esc(["catálogo",tipo==="vias"?catGrade(x):clsName(x.cls)].filter(Boolean).join(" · "))}</option>`).join("");
+}
+[["i-via","vias"],["m-esc-nome","vias"],["t-nome","trilhas"],["m-mon-nome","trilhas"]].forEach(([i,tipo])=>$(i).addEventListener("input",()=>{if(i!=="m-mon-nome"||$("m-mon-tipo").value==="trilha_esp")sugere(tipo,$(i).value)}));
+/* escolha de um item do catálogo num campo de nome; devolve o item ou null */
+function pegaCat(tipo,id){
+  const v=$(id).value.trim(),x=acha(tipo,v);if(x)return x;
+  const l=CAT[tipo].filter(y=>nk(y.n)===nk(v));if(l.length>1)toast(`Há ${l.length} com esse nome no catálogo. Escolha na lista a do lugar certo.`);
+  return l.length===1?l[0]:null;
+}
+$("t-nome").addEventListener("change",()=>{if(editing||importedProfile)return;const x=pegaCat("trilhas","t-nome");if(x){fillTrek(x);toast("Dados preenchidos pelo catálogo")}});
+
 /* ================= perfil, cursos, backup ================= */
 function renderPerfil(){
   const ab=!!abgm();
@@ -1510,7 +1817,7 @@ async function measure(){
   const files=await store.allFiles().catch(()=>[]);
   const certIds=new Set(Object.values(state.cursos).map(c=>c&&c.cert&&c.cert.id).filter(Boolean));
   let foto=0,cert=0,nfo=0;for(const [id,r] of files){const s=(r.blob&&r.blob.size)||0;if(certIds.has(id))cert+=s;else{foto+=s;nfo++}}
-  const data=new Blob([JSON.stringify(state)]).size;
+  const data=new Blob([JSON.stringify(state),JSON.stringify(CAT)]).size;
   return {foto,cert,data,nFotos:nfo,total:foto+cert+data};
 }
 async function renderSpace(){
@@ -1543,7 +1850,7 @@ $("volList").addEventListener("click",e=>{const b=e.target.closest("[data-voldel
 $("exRemove").addEventListener("click",removeSamples);$("exRemoveTop").addEventListener("click",removeSamples);
 $("wipeBtn").addEventListener("click",()=>{$("wipeMsg").hidden=false});
 $("wipeNo").addEventListener("click",()=>{$("wipeMsg").hidden=true});
-$("wipeYes").addEventListener("click",async()=>{await store.clearAll();urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear();state=null;$("wipeMsg").hidden=true;location.hash="boasvindas";route();toast("Tudo apagado deste aparelho")});
+$("wipeYes").addEventListener("click",async()=>{await store.clearAll();urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear();state=null;CAT=catValido(null);indexCat();$("wipeMsg").hidden=true;location.hash="boasvindas";route();toast("Tudo apagado deste aparelho")});
 
 async function saveFile(name,blob){
   const file=new File([blob],name,{type:blob.type});
@@ -1558,7 +1865,7 @@ async function exportBackup(leve){
   if(!leve)toast("Preparando backup completo…");
   const enc=[];
   if(!leve){const files=await store.allFiles();for(const [id,r] of files)enc.push({id,name:r.name,type:r.type,data:await blobToDataURL(r.blob)})}
-  const json=JSON.stringify({app:"livro-de-cume",formato:2,tipo:leve?"leve":"completo",semArquivos:!!leve,versaoApp:APP_VERSION,exportadoEm:new Date().toISOString(),state,files:enc});
+  const json=JSON.stringify({app:"livro-de-cume",formato:2,tipo:leve?"leve":"completo",semArquivos:!!leve,versaoApp:APP_VERSION,exportadoEm:new Date().toISOString(),state,catalogo:CAT,files:enc});
   const nome=norm(state.profile.nome||"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
   const ok=await saveFile(`livro-de-cume${nome?"-"+nome:""}-${leve?"leve":"completo"}-${todayISO()}.json`,new Blob([json],{type:"application/json"}));
   if(ok){state.ultimoBackup=todayISO();state.ultimoBackupTipo=leve?"leve":"completo";save();updateBanners();if(!$("v-perfil").hidden)renderPerfil();toast(`Backup ${leve?"leve":"completo"} pronto (${fmtBytes(json.length)}). Guarde num lugar seguro.`)}
@@ -1578,6 +1885,7 @@ async function applyImport(){
   const obj=pendingImport;if(!obj)return;
   if(!obj.semArquivos){await store.clearAll();urlCache.forEach(u=>URL.revokeObjectURL(u));urlCache.clear()}
   for(const f of obj.files||[]){try{const blob=await (await fetch(f.data)).blob();await store.putFile(f.id,{name:f.name,type:f.type,blob})}catch(_){}}
+  if(obj.catalogo)CAT=catValido(obj.catalogo);await saveCat();indexCat(); /* backup antigo, sem catálogo: mantém o que está no aparelho */
   state=migrate(obj.state);await store.set("state",state);pendingImport=null;
   document.querySelectorAll(".confirmbar").forEach(x=>{if(x.id)x.hidden=true});
   refreshLists();updateBrand();location.hash="inicio";route();toast("Backup restaurado");
@@ -1631,20 +1939,24 @@ function refreshLists(){
   if(!state)return;
   const vias=[...new Map(state.ascents.map(a=>[keyVia(a),a])).values()];
   const metas=state.objetivos.metas,temVia=m=>vias.some(a=>mesmaVia(m,a));
-  $("dl-vias").innerHTML=vias.map(a=>`<option value="${esc(a.via)}">${esc(a.local)} · ${esc(gradeStr(a))}</option>`).join("")+metas.filter(m=>m.tipo==="via_esp"&&!temVia(m)).map(m=>`<option value="${esc(m.nome)}">${esc([m.local,"meta"].filter(Boolean).join(" · "))}</option>`).join("");
-  $("dl-trilhas").innerHTML=[...new Set([...state.treks.map(t=>t.nome),...metas.filter(m=>m.tipo==="trilha_esp").map(m=>m.nome)])].map(n=>`<option value="${esc(n)}"></option>`).join("");
-  const locais=new Set([...PEAKS.map(p=>p.n),...state.ascents.map(a=>a.local),...state.treks.map(t=>t.cume).filter(Boolean),...metas.filter(m=>m.tipo==="cume_esp").map(m=>m.nome)]);
+  sugProprias.vias=vias.map(a=>`<option value="${esc(a.via)}">${esc(a.local)} · ${esc(gradeStr(a))}</option>`).join("")+metas.filter(m=>m.tipo==="via_esp"&&!temVia(m)).map(m=>`<option value="${esc(m.nome)}">${esc([m.local,"meta"].filter(Boolean).join(" · "))}</option>`).join("");
+  sugProprias.trilhas=[...new Set([...state.treks.map(t=>t.nome),...metas.filter(m=>m.tipo==="trilha_esp").map(m=>m.nome)])].map(n=>`<option value="${esc(n)}"></option>`).join("");
+  sugere("vias","");sugere("trilhas","");
+  const locais=new Set([...MTS.map(p=>p.n),...state.ascents.map(a=>a.local),...state.treks.map(t=>t.cume).filter(Boolean),...metas.filter(m=>m.tipo==="cume_esp").map(m=>m.nome)]);
   $("dl-locais").innerHTML=[...locais].map(n=>`<option value="${esc(n)}"></option>`).join("");
 }
 /* preenche o formulário com uma via já registrada, sugerindo o estilo pelo histórico dela */
 function fillVia(prev){
   $("i-local").value=prev.local;$("i-cidade").value=prev.cidade||"";$("i-pais").value=prev.pais||"Brasil";$("i-tipo").value=prev.tipo;setSistema(prev.sistema||"br",prev.grau);
-  if((prev.sistema||"br")==="br"){$("i-geral").value=prev.geral;$("i-crux").value=prev.crux;$("i-e").value=prev.E||"";$("i-d").value=prev.D||""}
-  $("i-ext").value=prev.ext;$("i-enf").value=prev.enf||"";$("i-alt").value=prev.alt||"";$("i-prot").value=prev.prot;$("i-rocha").value=prev.rocha||"";setEstilos(projetos().has(keyVia(prev))?"projeto":repIndex().vias.has(keyVia(prev))?"repetida":null);
+  if((prev.sistema||"br")==="br"&&prev.geral){$("i-geral").value=prev.geral;$("i-crux").value=prev.crux;$("i-e").value=prev.E||"";$("i-d").value=prev.D||""}
+  $("i-ext").value=prev.ext||"";$("i-enf").value=prev.enf||"";$("i-alt").value=prev.alt||"";$("i-prot").value=prev.prot||"fixa";$("i-rocha").value=prev.rocha||"";setEstilos(projetos().has(keyVia(prev))?"projeto":repIndex().vias.has(keyVia(prev))?"repetida":null);
 }
 $("i-via").addEventListener("change",()=>{
-  if(editing)return;const v=norm($("i-via").value);const prev=[...state.ascents].reverse().find(a=>norm(a.via)===v);
-  if(!prev){const m=state.objetivos.metas.find(m=>m.tipo==="via_esp"&&nk(m.nome)===nk(v));if(m){$("i-via").value=m.nome;if(m.local&&!$("i-local").value){$("i-local").value=m.local;$("i-local").dispatchEvent(new Event("change"))}}return}
+  if(editing)return;
+  const doCat=c=>{$("i-via").value=c.n;fillVia(viaObj(c));previewVia();toast("Dados da via preenchidos pelo catálogo")},esc1=acha("vias",$("i-via").value.trim());
+  if(esc1)return doCat(esc1);
+  const v=norm($("i-via").value);const prev=[...state.ascents].reverse().find(a=>norm(a.via)===v);
+  if(!prev){const c=pegaCat("vias","i-via");if(c)return doCat(c);const m=state.objetivos.metas.find(m=>m.tipo==="via_esp"&&nk(m.nome)===nk(v));if(m){$("i-via").value=m.nome;if(m.local&&!$("i-local").value){$("i-local").value=m.local;$("i-local").dispatchEvent(new Event("change"))}}return}
   fillVia(prev);previewVia();toast("Dados da via preenchidos do seu registro anterior");
 });
 /* botões do projeto: novo registro com a via preenchida; "saiu" soma as tentativas anteriores */
@@ -1655,7 +1967,10 @@ function startProjeto(saiu,id){
   location.hash="registrar";
 }
 const fillFromPeak=(nameId,cityId,paisId,altId)=>{const p=peakBy($(nameId).value);if(!p)return;if(!$(cityId).value)$(cityId).value=p.c;if(paisId&&(!$(paisId).value||$(paisId).value==="Brasil"))$(paisId).value=p.p;if(altId&&!$(altId).value)$(altId).value=p.a};
-$("i-local").addEventListener("change",()=>{fillFromPeak("i-local","i-cidade","i-pais","i-alt");
+$("i-local").addEventListener("change",()=>{
+  const c=!editing&&!$("i-ext").value&&CAT.vias.find(x=>nk(x.n)===nk($("i-via").value)&&pk(x.l)===pk($("i-local").value));
+  if(c){fillVia(viaObj(c));previewVia();toast("Dados da via preenchidos pelo catálogo");return}
+  fillFromPeak("i-local","i-cidade","i-pais","i-alt");
   if(!$("i-rocha").value){const k=norm($("i-local").value),prev=[...state.ascents].reverse().find(a=>a.rocha&&norm(a.local)===k);if(prev)$("i-rocha").value=prev.rocha}
   previewVia()});
 $("t-cume").addEventListener("change",()=>{fillFromPeak("t-cume","t-uf","t-pais","t-alt");previewTrek()});
@@ -1848,7 +2163,7 @@ const STANDALONE=navigator.standalone===true||matchMedia("(display-mode: standal
 const WEB=/^https?:$/.test(location.protocol);
 let skipIOS=false;
 $("iosSkip").addEventListener("click",()=>{skipIOS=true;route()});
-const VIEWS={instalar:()=>{},boasvindas:()=>{},inicio:renderInicio,vias:renderVias,trilhas:renderTrilhas,montanhas:renderMontanhas,estatisticas:renderEstatisticas,objetivos:renderObjetivos,abgm:renderAbgm,perfil:renderPerfil,registrar:()=>{previewVia();previewTrek()}};
+const VIEWS={catalogo:()=>{fechaImport();renderCatalogo()},instalar:()=>{},boasvindas:()=>{},inicio:renderInicio,vias:renderVias,trilhas:renderTrilhas,montanhas:renderMontanhas,estatisticas:renderEstatisticas,objetivos:renderObjetivos,abgm:renderAbgm,perfil:renderPerfil,registrar:()=>{previewVia();previewTrek()}};
 const ALIAS={roadmap:"abgm",trekking:"trilhas"};
 let current=null;
 function rerender(){if(current&&VIEWS[current])VIEWS[current]()}
@@ -1870,6 +2185,7 @@ window.addEventListener("hashchange",route);
 (async function boot(){
   await store.open();
   try{const s=await store.get("state");if(s&&Array.isArray(s.ascents)){state=migrate(s);store.set("state",state).catch(()=>{})}}catch(_){}
+  try{CAT=catValido(await store.get("catalogo"));indexCat()}catch(_){}
   setSistema("br");setEstilos("avista");altBox();net();updateBrand();refreshLists();route();
   /* Simulação local: sem cache offline, para sempre mostrar o código atual. Abra com ?sw=1 para testar o modo offline. */
   const SIMULACAO=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!/[?&]sw=1/.test(location.search);
