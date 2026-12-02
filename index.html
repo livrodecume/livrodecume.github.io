@@ -243,6 +243,8 @@ legend{font-family:var(--f-display);font-weight:700;font-size:18px;text-transfor
 .import b{font-size:14px}
 .import .grow{flex:1;min-width:220px}
 .hidefile{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.dur{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.dur input{color:var(--ink);min-width:0}
 .filelist{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
 
 /* montanhas e gráficos */
@@ -721,7 +723,7 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
         <div class="f"><label for="t-km">Distância (km)</label><input id="t-km" type="number" step="0.1" min="0" inputmode="decimal" required></div>
         <div class="f"><label for="t-up">Desnível positivo (m)</label><input id="t-up" type="number" min="0" inputmode="numeric"></div>
         <div class="f"><label for="t-down">Desnível negativo (m)</label><input id="t-down" type="number" min="0" inputmode="numeric"></div>
-        <div class="f"><label for="t-h">Duração total (h)</label><input id="t-h" type="number" step="0.5" min="0" inputmode="decimal"></div>
+        <div class="f"><label for="t-h">Duração total</label><div class="dur"><input id="t-h" type="number" min="0" inputmode="numeric" aria-label="Horas"><span>h</span><input id="t-min" type="number" min="0" inputmode="numeric" aria-label="Minutos"><span>min</span></div></div>
         <div class="f"><label for="t-alt">Altitude máxima (m)</label><input id="t-alt" type="number" min="0" inputmode="numeric"></div>
         <div class="f w2"><label for="t-cls">Esforço (método FEMERJ)</label><select id="t-cls"></select><small id="t-sug">Sugestão pela maioria entre duração, distância e desnível. Ajuste por obstáculos e piso.</small></div>
         <div class="f" id="alpBox" hidden><label for="t-alp">Grau alpino</label><select id="t-alp"></select></div>
@@ -906,6 +908,10 @@ function projetos(){
   });
   return ab;
 }
+/* duração guardada em horas; na tela, horas e minutos */
+const durH=(h,m)=>Math.round((+h||0)*60+(+m||0))/60;
+const fmtDur=h=>{const t=Math.round(h*60),H=Math.floor(t/60),M=t%60;return [H?nf(H)+" h":"",M?M+" min":""].filter(Boolean).join(" ")||"0 min"};
+const setDur=h=>{const t=Math.round((+h||0)*60);$("t-h").value=Math.floor(t/60)||"";$("t-min").value=t%60||""};
 const TTIPO={trilha:"Trilha",travessia:"Travessia",circuito:"Circuito",ascensao:"Ascensão"};
 const COURSES={
   "CAR-2":{n:"Autorresgate CAR-2 (vias de escalada)",h:18,anos:2},
@@ -1354,7 +1360,7 @@ function renderTrilhas(){
     if(ab){const st=et.status.get(t.id);conta=st.buckets.length?`<span class="pill ok">ABGM · ${st.buckets.map(bShort).join(" + ")}</span>`:`<span class="pill ${st.reason.startsWith("Repeti")?"warn":"todo"}">ABGM · ${esc(st.reason)}</span>`}
     const cume=t.cume?(t.cumeOk?`<span class="tag sum">▲ Cume: ${esc(t.cume)}</span>`:`<span class="tag">Sem cume: ${esc(t.cume)}</span>`):"";
     return `<article class="card item trek"><div style="min-width:0"><h3>${esc(t.nome)}</h3><div class="where">${esc(placeStr(t.cidade,t.pais))}</div>
-      <div class="facts"><span><em>Distância</em> <b class="mono">${nf(t.km,1)} km</b></span><span><em>Desnível</em> <b class="mono">+${nf(t.up)} / −${nf(t.down)} m</b></span><span><em>Duração</em> <b class="mono">${t.h?nf(t.h,1)+" h":"—"}</b></span><span><em>Alt. máx.</em> <b class="mono">${t.alt?nf(t.alt)+" m":"—"}</b></span><span><em>Dias</em> <b class="mono">${t.dias||1}</b></span></div>
+      <div class="facts"><span><em>Distância</em> <b class="mono">${nf(t.km,1)} km</b></span><span><em>Desnível</em> <b class="mono">+${nf(t.up)} / −${nf(t.down)} m</b></span><span><em>Duração</em> <b class="mono">${t.h?fmtDur(t.h):"—"}</b></span><span><em>Alt. máx.</em> <b class="mono">${t.alt?nf(t.alt)+" m":"—"}</b></span><span><em>Dias</em> <b class="mono">${t.dias||1}</b></span></div>
       <div class="tags"><span class="tag">${esc(TTIPO[t.tipo]||"Trilha")}</span>${cume}${t.alp?`<span class="tag">Grau alpino ${esc(t.alp)}</span>`:""}${t.longo?`<span class="tag">Longo curso</span>`:""}<span class="tag">${t.fonte==="GPX"?"Track importado":"Registro manual"}</span>${t.exemplo?`<span class="tag ex">Exemplo</span>`:""}</div>
       ${t.notas?`<p class="muted" style="margin:8px 0 0;font-size:13px">${esc(t.notas)}</p>`:""}</div>
       <div class="right">${t.cls?`<span class="cls">${esc(clsName(t.cls))}</span>`:""}${profileSvg(t.perfil)}<span class="date">${fmtDate(t.data)}</span>${conta}${actions("trek",t.id,"este registro")}</div></article>`}).join("");
@@ -1606,8 +1612,8 @@ async function lerPlanilha(f){
 /* título da coluna sem acento, unidade e asterisco; + e − viram palavras */
 const hk=s=>norm(String(s??"").replace(/\([^)]*\)/g,"").replace(/\+/g," mais ").replace(/[−–—-]/g," menos ")).replace(/[^a-z0-9]+/g," ").trim();
 const PLAN={
-  vias:{n:"Vias",um:"via",ob:["via","setor ou montanha"],col:["cidade ou regiao","uf","pais","tipo","sistema","graduacao","extensao","enfiadas","protecao","rocha","altitude do cume","fonte"]},
-  trilhas:{n:"Trilhas",um:"trilha",ob:["nome","cidade ou regiao"],col:["uf","pais","tipo","montanha ou cume","distancia","desnivel mais","desnivel menos","duracao","dias","altitude maxima","esforco","grau alpino","fonte"]},
+  vias:{n:"Vias",um:"via",ob:["via","setor ou montanha"],col:["cidade ou regiao","uf","pais","tipo","sistema","graduacao","grau geral","exposicao","duracao","extensao","enfiadas","protecao","rocha","altitude do cume","fonte"]},
+  trilhas:{n:"Trilhas",um:"trilha",ob:["nome","cidade ou regiao"],col:["uf","pais","tipo","montanha ou cume","distancia","desnivel mais","desnivel menos","duracao","duracao horas","duracao minutos","dias","altitude maxima","esforco","grau alpino","fonte"]},
   montanhas:{n:"Montanhas",um:"montanha",ob:["montanha","altitude"],col:["cidade ou regiao","uf","pais","serra ou cordilheira","outros nomes","lista de cumes","fonte"]}
 };
 const COLN={via:"Via","setor ou montanha":"Setor ou montanha",nome:"Nome","cidade ou regiao":"Cidade ou região",montanha:"Montanha",altitude:"Altitude (m)"};
@@ -1659,11 +1665,14 @@ function lerCatalogo(abas){
       const p=t("pais")||"Brasil",uf=t("uf").toUpperCase(),cid=t("cidade ou regiao"),c=norm(p)==="brasil"&&uf&&ufOf(cid)!==uf?[cid,uf].filter(Boolean).join(" – "):cid,f=t("fonte");
       let it;
       if(tipo==="vias"){
-        const s=lista("sistema",Object.entries(SYSTEMS).map(([k,v])=>[k,v.n]),{brasileiro:"brasileiro cbme",alpino:"alpino f a abo",yds:"americano yds",americano:"americano yds"})||"br",gt=t("graduacao"),g=parseGrau(gt,s);
+        const s=lista("sistema",Object.entries(SYSTEMS).map(([k,v])=>[k,v.n]),{brasileiro:"brasileiro cbme",alpino:"alpino f a abo",yds:"americano yds",americano:"americano yds"})||"br",ex=[t("exposicao"),t("duracao")].filter(Boolean),gg=t("grau geral").replace(/^(\d+)$/,"$1º"),soBR=gg||ex.length;
+        /* colunas do sistema brasileiro completam a graduação; repetidas no texto contam uma vez */
+        const gt=s==="br"&&soBR?[...new Set([gg,...t("graduacao").split(/\s+/),...ex].filter(Boolean))].join(" "):t("graduacao"),g=parseGrau(gt,s);
+        if(s!=="br"&&soBR)aviso("grau geral, exposição e duração só valem no sistema brasileiro e foram ignorados.");
         if(!g)aviso(`graduação “${gt}” não foi reconhecida; o texto fica guardado, mas não entra nos filtros.`);
         it=Object.assign({n,l:t("setor ou montanha"),c,p,t:lista("tipo",Object.entries(TIPO)),s,gt,ext:num("extensao",false,9000),enf:num("enfiadas",false,200),prot:lista("protecao",[["fixa","Fixa"],["mista","Mista"],["movel","Móvel"]]),rocha:lista("rocha",ROCHAS.map(r=>[r,r])),alt:num("altitude do cume",false,9000),f},g||{});
       }else if(tipo==="trilhas"){
-        it={n,c,p,t:lista("tipo",Object.entries(TTIPO)),m:t("montanha ou cume"),km:num("distancia",true,5000),up:num("desnivel mais",false,50000),down:num("desnivel menos",false,50000),h:num("duracao",true,5000),dias:num("dias",false,365),alt:num("altitude maxima",false,9000),cls:lista("esforco",CLASSES.map(x=>[x.id,x.n])),alp:(t("grau alpino")&&(parseGrau(t("grau alpino"),"alp")||{}).grau)||"",f};
+        it={n,c,p,t:lista("tipo",Object.entries(TTIPO)),m:t("montanha ou cume"),km:num("distancia",true,5000),up:num("desnivel mais",false,50000),down:num("desnivel menos",false,50000),h:durH(num("duracao",true,5000)+num("duracao horas",true,5000),num("duracao minutos",true,300000)),dias:num("dias",false,365),alt:num("altitude maxima",false,9000),cls:lista("esforco",CLASSES.map(x=>[x.id,x.n])),alp:(t("grau alpino")&&(parseGrau(t("grau alpino"),"alp")||{}).grau)||"",f};
         if(t("grau alpino")&&!it.alp)aviso(`grau alpino “${t("grau alpino")}” não foi reconhecido e ficou vazio.`);
         if(!it.cls)it.cls=suggestClass(it)||"";
       }else{
@@ -1751,7 +1760,7 @@ function renderCatalogo(){
   const fato=(t,v)=>v?`<span><em>${t}</em> <b class="mono">${v}</b></span>`:"";
   $("cLista").innerHTML=r.length?r.slice(0,cMax).map(({x,s},i)=>{
     const v=cAba==="vias",t=cAba==="trilhas",m=cAba==="montanhas";
-    const fatos=v?fato("Extensão",x.ext&&nf(x.ext)+" m")+fato("Enfiadas",x.enf):t?fato("Distância",x.km&&nf(x.km,1)+" km")+fato("Desnível",(x.up||x.down)&&`+${nf(x.up)} / −${nf(x.down)} m`)+fato("Duração",x.h&&nf(x.h,1)+" h")+fato("Dias",x.dias)+fato("Alt. máx.",x.alt&&nf(x.alt)+" m"):"";
+    const fatos=v?fato("Extensão",x.ext&&nf(x.ext)+" m")+fato("Enfiadas",x.enf):t?fato("Distância",x.km&&nf(x.km,1)+" km")+fato("Desnível",(x.up||x.down)&&`+${nf(x.up)} / −${nf(x.down)} m`)+fato("Duração",x.h&&fmtDur(x.h))+fato("Dias",x.dias)+fato("Alt. máx.",x.alt&&nf(x.alt)+" m"):"";
     const tags=[s.v?`<span class="tag okc">${m?"▲ Cume feito":s.v>1?`Feita ${s.v}×`:"Feita"}</span>`:"",s.pj?`<span class="tag pend">Em projeto</span>`:"",s.meta?`<span class="tag rep">Na meta</span>`:"",...(v?[TIPO[x.t],x.prot&&PROT[x.prot],x.rocha]:t?[TTIPO[x.t],clsName(x.cls),x.alp&&"Grau alpino "+x.alp,x.m&&"▲ "+x.m]:[x.serra,...(x.ls||[])]).filter(Boolean).map(y=>`<span class="tag">${esc(y)}</span>`)].join("");
     const dir=v?catGrade(x):m?nf(x.a)+" m":"";
     return `<article class="card item trek"><div style="min-width:0"><h3>${esc(x.n)}</h3><div class="where">${esc([x.l,placeStr(x.c,x.p)].filter(Boolean).join(" · "))}${x.al&&x.al.length?` · também ${esc(x.al.join(", "))}`:""}</div>${fatos?`<div class="facts">${fatos}</div>`:""}<div class="tags">${tags}</div>${x.f?`<p class="muted" style="margin:8px 0 0;font-size:12px">Fonte: ${esc(x.f)}</p>`:""}</div>
@@ -1774,7 +1783,7 @@ function startCat(tipo,x){
 }
 function fillTrek(x){
   $("t-nome").value=x.n;$("t-tipo").value=x.t||"trilha";altBox();$("t-cume").value=x.m||"";$("t-uf").value=x.c;$("t-pais").value=x.p;$("t-dias").value=x.dias||1;
-  [["t-km","km"],["t-up","up"],["t-down","down"],["t-h","h"],["t-alt","alt"]].forEach(([i,k])=>$(i).value=x[k]||"");
+  [["t-km","km"],["t-up","up"],["t-down","down"],["t-alt","alt"]].forEach(([i,k])=>$(i).value=x[k]||"");setDur(x.h);
   $("t-alp").value=x.alp||"";$("t-cls").value=x.cls||"";userTouchedCls=!!x.cls;if(!x.cls)suggestTrek();previewTrek();
 }
 /* sugestões enquanto digita: seus registros e metas primeiro, depois o catálogo como “Nome · lugar” */
@@ -1902,7 +1911,7 @@ function buildCSV(){
   const r1=[...state.ascents].sort((a,b)=>a.data.localeCompare(b.data)).map(a=>{const row=[fmtDate(a.data),a.via,a.local,a.cidade,a.pais||"Brasil",SYSTEMS[a.sistema||"br"].n,gradeStr(a),a.ext,a.enf,a.alt,a.cume?"Sim":"Não",PROT[a.prot],TIPO[a.tipo]||a.tipo,a.rocha||"",LIDER[a.lider],estiloNome(a),a.tentativas,a.cordada.join(", "),a.conf,(R.vias.get(keyVia(a))||{total:0}).total,a.notas];
     if(ab){const s=ev.status.get(a.id);row.push(s.buckets.map(bShort).join(" + "),s.buckets.length?"Sim":"Não – "+s.reason)}return row});
   const h2=["Data","Nome","Tipo","Montanha/cume","Cume atingido","Cidade/região","País","Dias","Distância (km)","Desnível + (m)","Desnível − (m)","Duração (h)","Altitude máx. (m)","Esforço FEMERJ","Grau alpino","Fonte","Notas"].concat(et?["Conta para a ABGM"]:[]);
-  const r2=[...state.treks].sort((a,b)=>a.data.localeCompare(b.data)).map(t=>{const row=[fmtDate(t.data),t.nome,TTIPO[t.tipo]||"",t.cume,t.cumeOk?"Sim":"Não",t.cidade,t.pais||"Brasil",t.dias,String(t.km).replace(".",","),t.up,t.down,String(t.h||"").replace(".",","),t.alt,clsName(t.cls),t.alp,t.fonte,t.notas];
+  const r2=[...state.treks].sort((a,b)=>a.data.localeCompare(b.data)).map(t=>{const row=[fmtDate(t.data),t.nome,TTIPO[t.tipo]||"",t.cume,t.cumeOk?"Sim":"Não",t.cidade,t.pais||"Brasil",t.dias,String(t.km).replace(".",","),t.up,t.down,(t.h?String(Math.round(t.h*100)/100):"").replace(".",","),t.alt,clsName(t.cls),t.alp,t.fonte,t.notas];
     if(et){const s=et.status.get(t.id);row.push(s.buckets.length?"Sim – "+s.buckets.map(bShort).join(" + "):"Não – "+s.reason)}return row});
   const rows=[["LIVRO DE CUME",state.profile.nome||""],[],["VIAS"],h1,...r1,[],["TRILHAS, TRAVESSIAS E ASCENSÕES"],h2,...r2,[],["CURSOS"],["Curso","Data","Ministrante","Carga horária","Situação"],...Object.keys(COURSES).filter(id=>state.cursos[id]&&state.cursos[id].data).map(id=>{const c=state.cursos[id];return [COURSES[id].n,fmtDate(c.data),c.ministrante||"",c.horas||"",courseStatus(id).label]})];
   if(ab)rows.push([],["TRABALHO VOLUNTÁRIO"],...state.voluntario.map(v=>[v.txt]));
@@ -2049,14 +2058,14 @@ $("i-gpx").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const r=parseTrack(await f.text());
     $("t-nome").value=r.name||f.name.replace(/\.(gpx|kml)$/i,"");$("t-km").value=r.km.toFixed(1);$("t-up").value=r.up||"";$("t-down").value=r.down||"";
-    $("t-h").value=r.h?Math.round(r.h*2)/2:"";$("t-alt").value=r.alt||"";$("t-dias").value=r.dias;if(r.data)$("t-data").value=r.data;
+    setDur(r.h);$("t-alt").value=r.alt||"";$("t-dias").value=r.dias;if(r.data)$("t-data").value=r.data;
     if(!r.loop&&$("t-tipo").value==="trilha")$("t-tipo").value="travessia";altBox();
     importedProfile=r.perfil;userTouchedCls=false;const s=suggestTrek();
     toast(`${r.n} pontos lidos: ${nf(r.km,1)} km, +${nf(r.up)} m${s?`, esforço ${clsName(s)}`:""}`);
   }catch(err){toast(err.message||"Não consegui ler o arquivo")}
   e.target.value="";
 });
-function trekData(){return {nome:$("t-nome").value.trim(),tipo:$("t-tipo").value,cume:$("t-cume").value.trim(),cumeOk:$("t-cumeok").checked,cidade:$("t-uf").value.trim(),pais:$("t-pais").value.trim()||"Brasil",data:$("t-data").value,dias:Math.max(1,+$("t-dias").value||1),km:+$("t-km").value||0,up:+$("t-up").value||0,down:+$("t-down").value||0,h:+$("t-h").value||0,alt:+$("t-alt").value||0,cls:$("t-cls").value,alp:$("t-tipo").value==="ascensao"?$("t-alp").value:"",longo:$("t-longo").checked,guia:$("t-guia").checked,notas:$("t-notas").value.trim()}}
+function trekData(){return {nome:$("t-nome").value.trim(),tipo:$("t-tipo").value,cume:$("t-cume").value.trim(),cumeOk:$("t-cumeok").checked,cidade:$("t-uf").value.trim(),pais:$("t-pais").value.trim()||"Brasil",data:$("t-data").value,dias:Math.max(1,+$("t-dias").value||1),km:+$("t-km").value||0,up:+$("t-up").value||0,down:+$("t-down").value||0,h:durH($("t-h").value,$("t-min").value),alt:+$("t-alt").value||0,cls:$("t-cls").value,alp:$("t-tipo").value==="ascensao"?$("t-alp").value:"",longo:$("t-longo").checked,guia:$("t-guia").checked,notas:$("t-notas").value.trim()}}
 $("t-cls").addEventListener("change",()=>{userTouchedCls=true});
 function suggestTrek(){
   const t=trekData(),s=suggestClass(t);
@@ -2074,8 +2083,8 @@ function previewTrek(){
   }
   $("previewTrek").textContent=parts.join(" · ")+(msg?` — ${msg}`:"");
 }
-["t-km","t-up","t-down","t-h"].forEach(id=>$(id).addEventListener("input",suggestTrek));
-$("formTrek").addEventListener("input",e=>{if(!["t-km","t-up","t-down","t-h"].includes(e.target.id))previewTrek()});
+["t-km","t-up","t-down","t-h","t-min"].forEach(id=>$(id).addEventListener("input",suggestTrek));
+$("formTrek").addEventListener("input",e=>{if(!["t-km","t-up","t-down","t-h","t-min"].includes(e.target.id))previewTrek()});
 $("formTrek").addEventListener("change",previewTrek);
 $("formTrek").addEventListener("reset",()=>setTimeout(()=>{$("t-data").value=todayISO();$("t-pais").value="Brasil";$("t-cumeok").checked=true;userTouchedCls=false;importedProfile=null;$("t-cls").value="";altBox();stopEdit();previewTrek()}));
 $("formTrek").addEventListener("submit",e=>{
@@ -2104,7 +2113,7 @@ function startEdit(kind,id){
   }else{
     const t=state.treks.find(x=>x.id===id);if(!t)return;$("formTrek").reset();
     setTimeout(()=>{editing={kind,id};
-      $("t-nome").value=t.nome;$("t-tipo").value=t.tipo||"trilha";$("t-cume").value=t.cume||"";$("t-cumeok").checked=!!t.cumeOk;$("t-uf").value=t.cidade||"";$("t-pais").value=t.pais||"Brasil";$("t-data").value=t.data;$("t-dias").value=t.dias||1;$("t-km").value=t.km;$("t-up").value=t.up||"";$("t-down").value=t.down||"";$("t-h").value=t.h||"";$("t-alt").value=t.alt||"";$("t-cls").value=t.cls||"";$("t-alp").value=t.alp||"";$("t-longo").checked=!!t.longo;$("t-guia").checked=!!t.guia;$("t-notas").value=t.notas||"";
+      $("t-nome").value=t.nome;$("t-tipo").value=t.tipo||"trilha";$("t-cume").value=t.cume||"";$("t-cumeok").checked=!!t.cumeOk;$("t-uf").value=t.cidade||"";$("t-pais").value=t.pais||"Brasil";$("t-data").value=t.data;$("t-dias").value=t.dias||1;$("t-km").value=t.km;$("t-up").value=t.up||"";$("t-down").value=t.down||"";setDur(t.h);$("t-alt").value=t.alt||"";$("t-cls").value=t.cls||"";$("t-alp").value=t.alp||"";$("t-longo").checked=!!t.longo;$("t-guia").checked=!!t.guia;$("t-notas").value=t.notas||"";
       altBox();userTouchedCls=true;importedProfile=null;$("editTrekBar").hidden=false;$("submitTrek").textContent="Salvar alterações";$("regTitle").textContent="Editar registro";previewTrek()},0);
     setReg("trek");
   }
