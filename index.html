@@ -259,6 +259,20 @@ legend{font-family:var(--f-display);font-weight:700;font-size:18px;text-transfor
 .hb .tr{height:14px;background:var(--sunk);border-radius:4px;overflow:hidden}
 .hb .tr i{display:block;height:100%;background:var(--rope);border-radius:0 4px 4px 0}
 .hb .n{font-family:var(--f-mono);text-align:right}
+.xfilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;align-items:end;margin-bottom:14px}
+.xfilters .btn{justify-content:center}
+.xpick{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:10px;margin-top:10px}
+.chipbtn{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.xb{display:grid;grid-template-columns:minmax(84px,30%) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13px}
+.xb .k{overflow-wrap:anywhere}
+.xb .tr{height:14px;background:var(--sunk);border-radius:4px;overflow:hidden}
+.xb .tr i{display:block;height:100%;background:var(--rope);border-radius:0 4px 4px 0}
+.xb .n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+.reprow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;cursor:pointer;font-size:14px}
+.reprow:last-child{border-bottom:0}
+.reprow small{display:block;color:var(--muted);font-size:12px}
+.tile small{display:block;font-size:11px;color:var(--muted)}
 .sysh{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px}
 .sysh:first-child{margin-top:0}
 table.t{width:100%;border-collapse:collapse;font-size:13px}
@@ -312,6 +326,8 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
 }
 @media (max-width:560px){
   .summary{grid-template-columns:1fr;justify-items:start}
+  .xfilters,.xpick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .xfilters .btn{grid-column:1/-1}
   .reqs,.goals{grid-template-columns:minmax(0,1fr)}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
   .item{grid-template-columns:20px minmax(0,1fr)}
@@ -457,7 +473,28 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
 
   <!-- ESTATÍSTICAS -->
   <section id="v-estatisticas" hidden>
-    <div class="vhead"><div><h2>Estatísticas</h2><p>Passe o cursor ou toque nas barras para ver os valores.</p></div></div>
+    <div class="vhead"><div><h2>Estatísticas</h2><p>Escolha o período e os filtros. Tudo até “Histórico completo” acompanha a escolha.</p></div>
+      <div class="seg" role="group" aria-label="O que analisar"><button type="button" id="x-via" aria-pressed="true">Escaladas</button><button type="button" id="x-trek" aria-pressed="false">Trilhas</button></div></div>
+    <div class="xfilters">
+      <div class="f"><label for="x-ano">Ano</label><select id="x-ano"></select></div>
+      <div class="f"><label for="x-mes">Mês</label><select id="x-mes"></select></div>
+      <div class="f"><label for="x-pais">País</label><select id="x-pais"></select></div>
+      <div class="f"><label for="x-tipo">Tipo</label><select id="x-tipo"></select></div>
+      <div class="f" data-so="via"><label for="x-rocha">Rocha</label><select id="x-rocha"></select></div>
+      <div class="f" data-so="via"><label for="x-papel">Quem guiou</label><select id="x-papel"></select></div>
+      <button type="button" class="btn" id="x-limpar">Limpar filtros</button>
+    </div>
+    <div class="tiles" id="xTiles"></div>
+    <div class="card chartcard" style="margin-top:16px">
+      <h3>Explorar</h3>
+      <div class="xpick"><div class="f"><label for="x-met">Mostrar</label><select id="x-met"></select></div><div class="f"><label for="x-grp">Separado por</label><select id="x-grp"></select></div></div>
+      <div class="chips" id="xPresets" style="margin:10px 0 14px"></div>
+      <p class="sub" id="xSub" aria-live="polite"></p>
+      <div id="xChart"></div>
+    </div>
+    <div class="card chartcard" style="margin-top:16px" data-so="via"><h3>Vias mais repetidas</h3><div class="sub">Vias que você já fez mais de uma vez, pela quantidade no período. Toque para ver as fichas.</div><div id="xRep"></div></div>
+    <h3 class="sec">Histórico completo</h3>
+    <p class="secnote">Todos os registros, sem os filtros acima.</p>
     <div class="grid2">
       <div class="card chartcard"><h3>Metros de parede por ano</h3><div class="sub">Soma da extensão das vias concluídas, guiadas ou não.</div><div id="chMetros"></div></div>
       <div class="card chartcard"><h3>Quilômetros de trilha por ano</h3><div class="sub">Distância total de trilhas, travessias e ascensões.</div><div id="chKm"></div></div>
@@ -1167,7 +1204,7 @@ function renderMontanhas(){
 }
 
 /* ================= estatísticas ================= */
-function vbars(data,unit,dec=0){
+function vbars(data,unit,dec=0,melhor="Melhor ano"){
   if(!data.length)return `<div class="empty">Sem dados ainda.</div>`;
   const W=420,H=200,pL=44,pB=26,pT=16,mx=Math.max(...data.map(d=>d[1]))||1;
   const step=Math.pow(10,Math.floor(Math.log10(mx)));const nice=[1,2,2.5,5,10].map(s=>s*step).find(s=>mx/s<=5)||step*10;const top=Math.ceil(mx/nice)*nice;
@@ -1177,11 +1214,12 @@ function vbars(data,unit,dec=0){
     const path=h>0?`M${x},${y(0)} V${yy+r} Q${x},${yy} ${x+r},${yy} H${x+w-r} Q${x+w},${yy} ${x+w},${yy+r} V${y(0)} Z`:"";
     return `<g data-tip="${k}: ${nf(v,dec)} ${unit}"><rect x="${pL+i*bw}" y="${pT}" width="${bw}" height="${H-pB-pT}" fill="transparent"/><path class="bar" d="${path}"/><text x="${x+w/2}" y="${H-pB+16}" text-anchor="middle">${k}</text></g>`}).join("");
   const best=data.reduce((m,d)=>d[1]>m[1]?d:m);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfico de barras por ano">${g}${bars}</svg><details class="list" style="margin-top:6px"><summary>Ver tabela</summary><table class="t"><tbody>${data.map(([k,v])=>`<tr><td>${k}</td><td class="num">${nf(v,dec)} ${unit}</td></tr>`).join("")}</tbody></table></details><p class="muted" style="font-size:12px;margin:6px 0 0">Melhor ano: ${best[0]}, com ${nf(best[1],dec)} ${unit}.</p>`;
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfico de barras">${g}${bars}</svg><details class="list" style="margin-top:6px"><summary>Ver tabela</summary><table class="t"><tbody>${data.map(([k,v])=>`<tr><td>${k}</td><td class="num">${nf(v,dec)} ${unit}</td></tr>`).join("")}</tbody></table></details><p class="muted" style="font-size:12px;margin:6px 0 0">${melhor}: ${best[0]}, com ${nf(best[1],dec)} ${unit}.</p>`;
 }
 function byYear(list,f){const m={};list.forEach(x=>{const y=x.data.slice(0,4);m[y]=(m[y]||0)+f(x)});const ys=Object.keys(m).sort();if(!ys.length)return[];const out=[];for(let y=+ys[0];y<=+ys[ys.length-1];y++)out.push([String(y),m[y]||0]);return out}
 function hbars(rows,unitS,unitP,labelW=64){const mx=Math.max(...rows.map(r=>r[1]),1);return `<div class="hbars">${rows.map(([k,v])=>`<div class="hb" style="grid-template-columns:${labelW}px minmax(0,1fr) 40px" data-tip="${esc(k)}: ${v} ${v===1?unitS:unitP}"><span class="${labelW===64?"mono":""}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k)}</span><span class="tr"><i style="width:${v/mx*100}%"></i></span><span class="n">${v}</span></div>`).join("")}</div>`}
 function renderEstatisticas(){
+  renderExplorer();
   $("chMetros").innerHTML=vbars(byYear(state.ascents.filter(a=>a.estilo!=="nao"),a=>+a.ext||0),"m");
   $("chKm").innerHTML=vbars(byYear(state.treks,t=>+t.km||0),"km",1);
   const seen=new Map();state.ascents.filter(a=>a.estilo!=="nao").forEach(a=>{const k=keyVia(a);if(!seen.has(k))seen.set(k,a)});
@@ -1193,10 +1231,139 @@ function renderEstatisticas(){
   $("chParc").innerHTML=pr.length?hbars(pr,"via","vias",110):`<div class="empty">Sem parceiros registrados.</div>`;
   const pa={};[...state.ascents,...state.treks].forEach(x=>{const p=x.pais||"Brasil";pa[p]=(pa[p]||0)+1});
   $("chPais").innerHTML=Object.entries(pa).sort((a,b)=>b[1]-a[1]).map(([p,n])=>`<span class="tag"><b>${esc(p)}</b> · ${plural(n,"atividade","atividades")}</span>`).join("")||`<span class="muted" style="font-size:13px">Sem atividades ainda.</span>`;
-  const uf={};[...state.ascents,...state.treks].filter(x=>norm(x.pais||"Brasil")==="brasil").forEach(x=>{const u=(String(x.cidade||"").split("–")[1]||"").trim();if(u)uf[u]=(uf[u]||0)+1});
+  const uf={};[...state.ascents,...state.treks].filter(x=>norm(x.pais||"Brasil")==="brasil").forEach(x=>{const u=ufOf(x.cidade);if(u)uf[u]=(uf[u]||0)+1});
   const ufs=Object.entries(uf).sort((a,b)=>b[1]-a[1]);
   $("chUF").innerHTML=ufs.length?ufs.map(([u,n])=>`<span class="tag">${esc(u)} · ${n}</span>`).join(""):"";
 }
+
+/* ================= explorador de métricas ================= */
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const ufOf=c=>{const m=String(c||"").match(/[–—\-\/,]\s*([A-Za-z]{2})\s*$/);return m?m[1].toUpperCase():""};
+const isBR=x=>norm(x.pais||"Brasil")==="brasil";
+const gradeKey=a=>(a.sistema||"br")==="br"?(a.crux||""):(a.grau?`${a.grau} ${SYSTEMS[a.sistema].s}`:"");
+const GRADE_ORDER=[...CRUX,...Object.entries(SYSTEMS).filter(([k])=>k!=="br").flatMap(([,v])=>v.g.map(g=>`${g} ${v.s}`))];
+const sumOf=f=>l=>l.reduce((s,x)=>s+(+f(x)||0),0),distinct=f=>l=>new Set(l.map(f).filter(Boolean)).size;
+/* soma:false = as barras podem passar do total (o mesmo item entra em mais de uma) */
+const XMET={
+  via:{
+    metros:{n:"Metros escalados",u:["m","m"],f:sumOf(a=>a.ext)},
+    feitas:{n:"Vias feitas, contando repetições",u:["via","vias"],f:l=>l.length},
+    distintas:{n:"Vias diferentes",u:["via","vias"],f:distinct(keyVia),soma:false},
+    repeticoes:{n:"Repetições",u:["repetição","repetições"],f:(l,R)=>l.filter(a=>R.rep.has(a.id)).length},
+    enfiadas:{n:"Enfiadas",u:["enfiada","enfiadas"],f:sumOf(a=>a.enf)},
+    dias:{n:"Dias de escalada",u:["dia","dias"],f:distinct(a=>a.data),soma:false},
+    cumes:{n:"Chegadas ao cume",u:["cume","cumes"],f:l=>l.filter(a=>a.cume).length}
+  },
+  trek:{
+    km:{n:"Quilômetros",u:["km","km"],d:1,f:sumOf(t=>t.km)},
+    up:{n:"Desnível positivo",u:["m","m"],f:sumOf(t=>t.up)},
+    registros:{n:"Trilhas e travessias",u:["registro","registros"],f:l=>l.length},
+    dias:{n:"Dias na montanha",u:["dia","dias"],f:sumOf(t=>t.dias||1)},
+    cumes:{n:"Chegadas ao cume",u:["cume","cumes"],f:l=>l.filter(t=>t.cumeOk&&t.cume).length}
+  }
+};
+const G_ANO={n:"Ano",k:x=>x.data.slice(0,4)},G_MES={n:"Mês",k:x=>MESES[+x.data.slice(5,7)-1]};
+const G_UF={n:"Estado",k:x=>isBR(x)?ufOf(x.cidade):"Fora do Brasil"},G_PAIS={n:"País",k:x=>x.pais||"Brasil"};
+const XGRP={
+  via:{ano:G_ANO,mes:G_MES,
+    grau:{n:"Graduação (lance mais difícil)",k:gradeKey,ord:GRADE_ORDER},
+    geral:{n:"Grau geral brasileiro",k:a=>(a.sistema||"br")==="br"?`${a.geral}º`:"Outro sistema",ord:Array.from({length:10},(_,i)=>`${i+1}º`)},
+    rocha:{n:"Tipo de rocha",k:a=>a.rocha},
+    tipo:{n:"Tipo de escalada",k:a=>TIPO[a.tipo]||a.tipo},
+    estilo:{n:"Estilo",k:a=>ESTILO[a.estilo]},
+    papel:{n:"Quem guiou",k:a=>LIDER[a.lider]},
+    via:{n:"Via",id:keyVia,k:a=>`${a.via} · ${a.local}`},
+    montanha:{n:"Montanha ou setor",id:a=>norm(a.local),k:a=>a.local},
+    parceiro:{n:"Parceiro de cordada",k:a=>[...new Set(a.cordada)],multi:true},
+    estado:G_UF,pais:G_PAIS},
+  trek:{ano:G_ANO,mes:G_MES,
+    tipo:{n:"Tipo",k:t=>TTIPO[t.tipo]||"Trilha"},
+    esforco:{n:"Esforço (FEMERJ)",k:t=>clsName(t.cls),ord:CLASSES.map(c=>c.n)},
+    nome:{n:"Percurso",id:keyTrek,k:t=>t.nome},
+    montanha:{n:"Montanha",id:t=>norm(t.cume),k:t=>t.cume},
+    estado:G_UF,pais:G_PAIS}
+};
+const XPRE={
+  via:[["Metros por mês","metros","mes"],["Metros por ano","metros","ano"],["Vezes em cada via","feitas","via"],["Vias por graduação","feitas","grau"],["Vias por rocha","feitas","rocha"],["Metros por parceiro","metros","parceiro"]],
+  trek:[["Km por mês","km","mes"],["Km por ano","km","ano"],["Desnível por montanha","up","montanha"],["Trilhas por esforço","registros","esforco"]]
+};
+const NI="Não informado",XF=["x-ano","x-mes","x-pais","x-tipo","x-rocha","x-papel"];
+let xSrc="via";
+/* refaz as opções sem perder a escolha atual; first=null: lista sem a opção "todos" */
+function fillSel(id,first,opts){
+  const el=$(id),cur=el.value;
+  el.innerHTML=(first===null?"":`<option value="">${esc(first)}</option>`)+opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("");
+  el.value=opts.some(([v])=>v===cur)?cur:(first===null?opts[0][0]:"");
+}
+const xAll=()=>xSrc==="via"?state.ascents.filter(a=>a.estilo!=="nao"):state.treks;
+function xFiltered(){
+  const [ano,mes,pais,tipo,rocha,papel]=XF.map(id=>$(id).value);
+  return xAll().filter(x=>(!ano||x.data.slice(0,4)===ano)&&(!mes||x.data.slice(5,7)===mes)&&(!pais||(x.pais||"Brasil")===pais)&&(!tipo||x.tipo===tipo)
+    &&(xSrc!=="via"||((!rocha||(x.rocha||NI)===rocha)&&(!papel||x.lider===papel))));
+}
+function groupBy(list,g){
+  const m=new Map();
+  list.forEach(x=>{const ks=g.k(x),arr=Array.isArray(ks)?(ks.length?ks:[""]):[ks];
+    arr.forEach(l=>{const label=l||NI,id=l&&g.id?g.id(x):label,e=m.get(id)||{label,items:[]};e.items.push(x);m.set(id,e)})});
+  return [...m.values()];
+}
+function topLabel(list,k){
+  const gs=groupBy(list.filter(x=>k(x)),{k});if(!gs.length)return null;
+  const mx=Math.max(...gs.map(g=>g.items.length)),t=gs.filter(g=>g.items.length===mx);
+  return {txt:t.length>2?`Empate entre ${t.length}`:t.map(g=>g.label).join(" e "),n:mx};
+}
+function periodStr(){const a=$("x-ano").value,m=$("x-mes").value;return m&&a?`${MESES[+m-1]} de ${a}`:m?`${MESES[+m-1]} de todos os anos`:a?`em ${a}`:"em todos os anos"}
+function xBars(rows,M){
+  const mx=Math.max(...rows.map(r=>r[1]),1),un=M.u[0]==="m"||M.u[0]==="km"?" "+M.u[0]:"";
+  const line=([k,v])=>`<div class="xb"><span class="k">${esc(k)}</span><span class="tr"><i style="width:${v/mx*100}%"></i></span><span class="n">${nf(v,M.d||0)}${un}</span></div>`;
+  return `<div class="hbars">${rows.slice(0,12).map(line).join("")}</div>${rows.length>12?`<details class="list" style="margin-top:10px"><summary>Ver mais ${rows.length-12}</summary><div class="hbars" style="margin-top:8px">${rows.slice(12).map(line).join("")}</div></details>`:""}`;
+}
+function renderExplorer(){
+  const via=xSrc==="via",all=xAll(),uniq=f=>[...new Set(all.map(f))].sort((a,b)=>a.localeCompare(b,"pt-BR")),same=l=>l.map(v=>[v,v]);
+  $("x-via").setAttribute("aria-pressed",via);$("x-trek").setAttribute("aria-pressed",!via);
+  document.querySelectorAll("#v-estatisticas [data-so]").forEach(el=>el.hidden=el.dataset.so!==xSrc);
+  fillSel("x-ano","Todos",same(uniq(x=>x.data.slice(0,4)).reverse()));
+  fillSel("x-mes","Todos",MESES.map((m,i)=>[String(i+1).padStart(2,"0"),m]));
+  fillSel("x-pais","Todos",same(uniq(x=>x.pais||"Brasil")));
+  fillSel("x-tipo","Todos",Object.entries(via?TIPO:TTIPO));
+  fillSel("x-rocha","Todas",via?same(uniq(a=>a.rocha||NI)):[]);
+  fillSel("x-papel","Todos",Object.entries(LIDER));
+  fillSel("x-met",null,Object.entries(XMET[xSrc]).map(([k,v])=>[k,v.n]));
+  if(!$("x-grp").options.length){fillSel("x-grp",null,[["mes",G_MES.n]])}
+  fillSel("x-grp",null,Object.entries(XGRP[xSrc]).map(([k,v])=>[k,v.n]));
+  const R=repIndex(),list=xFiltered(),val=k=>XMET[xSrc][k].f(list,R);
+  const tile=(b,s,x)=>`<div class="tile"><b>${esc(b)}</b><span>${esc(s)}</span>${x?`<small>${esc(x)}</small>`:""}</div>`;
+  const topT=(k,s)=>{const t=topLabel(list,k);return tile(t?t.txt:"—",s,t?plural(t.n,"vez","vezes"):"")};
+  const cnt=(k,s,p)=>{const v=val(k);return tile(nf(v),v===1?s:p)};
+  $("xTiles").innerHTML=via
+    ?tile(nf(val("metros"))+" m","escalados")+cnt("feitas","via feita","vias feitas")+cnt("distintas","via diferente","vias diferentes")+cnt("repeticoes","repetição","repetições")+topT(gradeKey,"graduação mais escalada")+topT(a=>a.rocha,"rocha mais escalada")
+    :tile(nf(val("km"),1)+" km","percorridos")+tile(nf(val("up"))+" m","de desnível")+cnt("registros","trilha ou travessia","trilhas e travessias")+cnt("dias","dia na montanha","dias na montanha")+cnt("cumes","chegada ao cume","chegadas ao cume")+topT(t=>clsName(t.cls),"esforço mais comum");
+  const mk=$("x-met").value,gk=$("x-grp").value,M=XMET[xSrc][mk],G=XGRP[xSrc][gk],total=M.f(list,R);
+  $("xPresets").innerHTML=XPRE[xSrc].map(([n,m,g])=>`<button type="button" class="chipbtn" data-xm="${m}" data-xg="${g}" aria-pressed="${m===mk&&g===gk}">${esc(n)}</button>`).join("");
+  const passa=G.multi||(mk==="distintas"&&gk!=="via")||(mk==="dias"&&via&&gk!=="ano"&&gk!=="mes");
+  $("xSub").textContent=`${M.n}, ${periodStr()}: ${nf(total,M.d||0)} ${total===1?M.u[0]:M.u[1]}.${passa?" A soma das barras pode passar do total, porque o mesmo item entra em mais de uma.":""}`;
+  if(!list.length)$("xChart").innerHTML=`<div class="empty">Nenhum registro com esses filtros.</div>`;
+  else{
+    let rows=groupBy(list,G).map(g=>[g.label,M.f(g.items,R)]);
+    if(gk==="ano"){const v=new Map(rows),ys=[...v.keys()].map(Number),o=[];for(let y=Math.min(...ys);y<=Math.max(...ys);y++)o.push([String(y),v.get(String(y))||0]);$("xChart").innerHTML=vbars(o,M.u[1],M.d||0,"Melhor ano")}
+    else if(gk==="mes"){const v=new Map(rows);$("xChart").innerHTML=vbars(MESES.map(m=>[m.slice(0,3),v.get(m)||0]),M.u[1],M.d||0,"Melhor mês")}
+    else{
+      const pos=l=>{const i=G.ord.indexOf(l);return i<0?1e9:i};
+      rows=rows.filter(r=>r[1]>0).sort((a,b)=>G.ord?pos(a[0])-pos(b[0]):(b[1]-a[1]||a[0].localeCompare(b[0],"pt-BR")));
+      $("xChart").innerHTML=rows.length?xBars(rows,M):`<div class="empty">Nenhum valor para mostrar com essa combinação.</div>`;
+    }
+  }
+  if(via){
+    const rr=groupBy(list,XGRP.via.via).map(g=>({a:g.items[0],n:g.items.length,t:R.vias.get(keyVia(g.items[0])).total})).filter(r=>r.t>1).sort((x,y)=>y.n-x.n||y.t-x.t).slice(0,10);
+    $("xRep").innerHTML=rr.length?rr.map(r=>`<button type="button" class="reprow" data-vervia="${r.a.id}"><span><b>${esc(r.a.via)}</b><small>${esc(r.a.local)} · ${esc(gradeStr(r.a))}</small></span><span class="mono" style="text-align:right">${r.n}×<small>${r.n===r.t?"no total":`de ${r.t} no total`}</small></span></button>`).join(""):`<div class="empty">Nenhuma via repetida com esses filtros.</div>`;
+  }
+}
+[...XF,"x-met","x-grp"].forEach(id=>$(id).addEventListener("change",renderExplorer));
+const setSrc=s=>{if(s===xSrc)return;xSrc=s;XF.forEach(i=>$(i).value="");renderExplorer()};
+$("x-via").addEventListener("click",()=>setSrc("via"));$("x-trek").addEventListener("click",()=>setSrc("trek"));
+$("x-limpar").addEventListener("click",()=>{XF.forEach(i=>$(i).value="");renderExplorer()});
+$("xPresets").addEventListener("click",e=>{const b=e.target.closest("[data-xm]");if(!b)return;$("x-met").value=b.dataset.xm;$("x-grp").value=b.dataset.xg;renderExplorer()});
+$("xRep").addEventListener("click",e=>{const b=e.target.closest("[data-vervia]");if(!b)return;const a=state.ascents.find(x=>x.id===+b.dataset.vervia);["fTipo","fAno","fPais","fConta"].forEach(i=>$(i).value="");$("q").value=a.via;location.hash="vias"});
 
 /* ================= perfil, cursos, backup ================= */
 function renderPerfil(){
