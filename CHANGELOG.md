@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## Não publicado
+## 1.3.0 (2026-12-02)
 
 - Estatísticas com explorador de métricas: filtros por ano, mês, país, tipo, rocha e quem guiou, para escaladas e trilhas.
 - Contagem de repetições da mesma via, no total e por ano, e lista das mais repetidas.
@@ -12,6 +12,7 @@
 - Estilo Projeto para vias que ainda não saíram, com soma de tentativas e lista de projetos em aberto.
 - Vias esportivas concluídas guiando aparecem como cadena. Guiada, Em alternância e De segundo no lugar de "Quem guiou".
 - Explicação de cada estilo no formulário e filtro por situação na lista de vias.
+- Correção: depois de "Atualizar agora", o app podia continuar mostrando a versão antiga.
 - CSV com tipo de rocha e número de vezes que a via foi feita.
 
 ## 1.2.0 (2026-12-01)
