@@ -179,7 +179,12 @@ details.list ul{margin:6px 0 0;padding-left:18px}
 .metarow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .metarow:last-child{border-bottom:0}
 .metarow .meter{grid-column:1/-1}
-.metaform{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end}
+#projList .act{grid-column:1/-1;justify-content:flex-start}
+.metaform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;padding:12px;border-radius:8px;background:var(--sunk)}
+.metaform .f.w2,.metaform .btn{grid-column:1/-1}
+.metaform .btn{justify-content:center}
+.goalcols{align-items:start}
+.obj h3{font-size:22px;text-transform:uppercase}
 
 /* listas */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
@@ -323,7 +328,6 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
   .course{grid-template-columns:repeat(2,minmax(0,1fr))}
   .course>div:first-child{grid-column:1/-1}
   .profgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .metaform{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:560px){
   .summary{grid-template-columns:1fr;justify-items:start}
@@ -509,16 +513,10 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
   <!-- OBJETIVOS -->
   <section id="v-objetivos" hidden>
     <div class="vhead"><div><h2>Objetivos</h2><p>Tudo aqui é opcional. O Livro de Cume funciona igual sem objetivo nenhum.</p></div></div>
-    <h3 class="sec" style="margin-top:0">Metas pessoais</h3>
-    <p class="secnote">Escolha o que medir e, se quiser, um ano. Ex.: 20 vias em 2027, 300 km de trilha, chegar a 5.000 m de altitude.</p>
-    <div class="card obj">
-      <div id="metaList"></div>
-      <div class="metaform">
-        <div class="f"><label for="m-tipo">Meta</label><select id="m-tipo"></select></div>
-        <div class="f"><label for="m-alvo">Quanto</label><input id="m-alvo" type="number" min="1" inputmode="numeric" placeholder="20"></div>
-        <div class="f"><label for="m-ano">Período</label><select id="m-ano"></select></div>
-        <button type="button" class="btn primary" id="m-add">Adicionar meta</button>
-      </div>
+    <div class="grid2 goalcols">
+      <div class="card obj" data-goal="esc"><h3>Escalada</h3><div data-metas="esc"></div><form class="metaform" data-mform="esc" novalidate></form>
+        <div><h4>Projetos em aberto</h4><div id="projList"></div></div></div>
+      <div class="card obj" data-goal="mon"><h3>Montanha</h3><div data-metas="mon"></div><form class="metaform" data-mform="mon" novalidate></form></div>
     </div>
     <h3 class="sec">Listas de cumes</h3>
     <p class="secnote">Marque as listas que quer acompanhar. Um cume conta quando você registra a montanha com “Cheguei ao cume”.</p>
@@ -625,7 +623,7 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
     <div class="vhead"><div><h2 id="regTitle">Registrar</h2></div>
       <div class="seg" role="group" aria-label="Tipo de registro"><button type="button" id="r-via" aria-pressed="true">Via de escalada</button><button type="button" id="r-trek" aria-pressed="false">Trilha, travessia ou montanha</button></div>
     </div>
-    <datalist id="dl-vias"></datalist><datalist id="dl-locais"></datalist><datalist id="dl-paises"></datalist>
+    <datalist id="dl-vias"></datalist><datalist id="dl-trilhas"></datalist><datalist id="dl-locais"></datalist><datalist id="dl-paises"></datalist>
 
     <form id="formVia" class="card" novalidate>
       <div class="editing" id="editViaBar" hidden><span>Editando uma via já registrada.</span><button type="button" class="btn small" id="cancelEditVia">Cancelar edição</button></div>
@@ -679,7 +677,7 @@ table.t td.num,table.t th.num{text-align:right;font-family:var(--f-mono)}
       <fieldset>
         <legend>O percurso</legend>
         <div class="f"><label for="t-tipo">Tipo</label><select id="t-tipo"><option value="trilha">Trilha (ida e volta)</option><option value="travessia">Travessia</option><option value="circuito">Circuito</option><option value="ascensao">Ascensão de montanha / alpinismo</option></select></div>
-        <div class="f w2"><label for="t-nome">Nome</label><input id="t-nome" required placeholder="Ex.: Travessia Petrópolis x Teresópolis"></div>
+        <div class="f w2"><label for="t-nome">Nome</label><input id="t-nome" list="dl-trilhas" required placeholder="Ex.: Travessia Petrópolis x Teresópolis"></div>
         <div class="f"><label for="t-data">Data de início</label><input id="t-data" type="date" required></div>
         <div class="f"><label for="t-cume">Montanha / cume principal</label><input id="t-cume" list="dl-locais" placeholder="Ex.: Pedra do Sino, Aconcágua"></div>
         <div class="f"><label for="t-uf">Cidade / região</label><input id="t-uf" placeholder="Ex.: Petrópolis – RJ"></div>
@@ -808,17 +806,25 @@ const LISTAS={
   br5:{n:"5 mais altos do Brasil",d:"Os cinco picos mais altos do território brasileiro.",itens:[["Pico da Neblina",["neblina"]],["Pico 31 de Março",["31 de marco"]],["Pico da Bandeira",["bandeira"]],["Pedra da Mina",[]],["Agulhas Negras",["pico das agulhas negras"]]]},
   andes:{n:"Seis mil dos Andes",d:"Uma seleção de cumes acima de 6.000 m nos Andes.",itens:[["Aconcágua",["aconcagua","cerro aconcagua"]],["Ojos del Salado",[]],["Huascarán",["huascaran"]],["Illimani",[]],["Chimborazo",[]],["Huayna Potosí",["huayna potosi"]]]}
 };
+/* g: grupo · k: o que se preenche (num, via, cume, trilha, grau) · q: rótulo do campo de número */
 const META_TIPOS={
-  vias:{n:"Vias concluídas, contando repetições",u:["via","vias"]},
-  distintas:{n:"Vias diferentes concluídas",u:["via","vias"]},
-  repeticoes:{n:"Repetições de vias",u:["repetição","repetições"]},
-  guiadas:{n:"Vias guiadas por mim",u:["via","vias"]},
-  metros:{n:"Metros de parede escalados",u:["m","m"]},
-  trilhas:{n:"Trilhas, travessias e ascensões",u:["atividade","atividades"]},
-  km:{n:"Quilômetros de trilha",u:["km","km"]},
-  cumes:{n:"Cumes diferentes alcançados",u:["cume","cumes"]},
-  altitude:{n:"Altitude máxima alcançada",u:["m","m"]},
-  paises:{n:"Países com atividades",u:["país","países"]}
+  via_esp:{g:"esc",k:"via",n:"Uma via específica",t:"Via"},
+  grau:{g:"esc",k:"grau",n:"Uma graduação",t:"Graduação"},
+  cadenas:{g:"esc",k:"num",n:"Cadenas em vias esportivas",u:["cadena","cadenas"],q:"Quantas vias diferentes"},
+  distintas:{g:"esc",k:"num",n:"Vias diferentes",u:["via","vias"],q:"Quantas vias"},
+  vias:{g:"esc",k:"num",n:"Vias, contando repetições",u:["via","vias"],q:"Quantas vias"},
+  guiadas:{g:"esc",k:"num",n:"Vias guiadas",u:["via","vias"],q:"Quantas vias"},
+  repeticoes:{g:"esc",k:"num",n:"Repetições de vias",u:["repetição","repetições"],q:"Quantas repetições"},
+  metros:{g:"esc",k:"num",n:"Metros escalados",u:["m","m"],q:"Quantos metros"},
+  paises_esc:{g:"esc",k:"num",n:"Países em que escalei",u:["país","países"],q:"Quantos países"},
+  cume_esp:{g:"mon",k:"cume",n:"Uma montanha específica",t:"Cume"},
+  trilha_esp:{g:"mon",k:"trilha",n:"Uma trilha ou travessia específica",t:"Trilha ou travessia"},
+  cumes:{g:"mon",k:"num",n:"Cumes diferentes",u:["cume","cumes"],q:"Quantos cumes"},
+  altitude:{g:"mon",k:"num",n:"Altitude máxima em um cume",u:["m","m"],q:"Quantos metros de altitude"},
+  trilhas:{g:"mon",k:"num",n:"Trilhas, travessias e ascensões",u:["atividade","atividades"],q:"Quantas atividades"},
+  km:{g:"mon",k:"num",n:"Quilômetros de trilha",u:["km","km"],q:"Quantos quilômetros"},
+  paises_mon:{g:"mon",k:"num",n:"Países em que caminhei",u:["país","países"],q:"Quantos países"},
+  paises:{g:"mon",k:"num",n:"Países com escalada ou trilha",u:["país","países"],q:"Quantos países",antiga:true}
 };
 const CLASSES=[
   {id:"L", n:"Leve",             h:1,  km:3,  up:200,  dn:400},
@@ -948,11 +954,48 @@ function metaValue(m){
     case "km":return Math.round(trk.reduce((s,t)=>s+(+t.km||0),0)*10)/10;
     case "cumes":{const s=new Set();state.ascents.filter(a=>inP(a.data)&&a.cume).forEach(a=>s.add(norm(a.local)));trk.filter(t=>t.cumeOk&&t.cume).forEach(t=>s.add(norm(t.cume)));return s.size}
     case "altitude":{let mx=0;state.ascents.filter(a=>inP(a.data)&&a.cume).forEach(a=>mx=Math.max(mx,+a.alt||0));trk.filter(t=>t.cumeOk).forEach(t=>mx=Math.max(mx,+t.alt||0));return mx}
+    case "cadenas":return new Set(asc.filter(cadena).map(keyVia)).size;
+    case "paises_esc":return new Set(asc.map(a=>norm(a.pais||"Brasil"))).size;
+    case "paises_mon":return new Set(trk.map(t=>norm(t.pais||"Brasil"))).size;
     case "paises":{const s=new Set();asc.forEach(a=>a.pais&&s.add(norm(a.pais)));trk.forEach(t=>t.pais&&s.add(norm(t.pais)));return s.size}
   }
   return 0;
 }
-const metaTitle=m=>`${META_TIPOS[m.tipo].n}: ${nf(m.alvo)}${m.tipo==="altitude"||m.tipo==="metros"?" m":m.tipo==="km"?" km":""}${m.ano?` em ${m.ano}`:""}`;
+/* nomes comparados sem acento, maiúscula ou pontuação; montanhas também pelos apelidos das listas */
+const nk=s=>norm(s).replace(/[^a-z0-9]+/g," ").trim()||norm(s);
+const PEAK_ALIAS=new Map(Object.values(LISTAS).flatMap(L=>L.itens.flatMap(([n,al])=>al.map(a=>[nk(a),nk(n)]))));
+const pk=s=>PEAK_ALIAS.get(nk(s))||nk(s);
+const mesmaVia=(m,a)=>nk(a.via)===nk(m.nome)&&(!m.local||pk(a.local)===pk(m.local));
+function metaTitle(m){
+  const T=META_TIPOS[m.tipo],ano=m.ano?` em ${m.ano}`:"";
+  if(T.k==="num")return `${T.n}: ${nf(m.alvo)}${T.u[0]==="m"||T.u[0]==="km"?" "+T.u[0]:""}${ano}`;
+  if(T.k==="grau")return `${T.t}: ${m.grau}${m.sis==="br"?"":" "+SYSTEMS[m.sis].s}${ano}`;
+  return `${T.t}: ${m.nome}${m.local?` (${m.local})`:""}${ano}`;
+}
+/* {p: 0 a 1, txt} para qualquer tipo de meta */
+function metaProg(m){
+  const T=META_TIPOS[m.tipo],inP=d=>!m.ano||String(d).slice(0,4)===String(m.ano);
+  if(T.k==="num"){const v=metaValue(m);return {p:Math.min(v/m.alvo,1),txt:`${nf(v,m.tipo==="km"?1:0)} de ${nf(m.alvo)} ${m.alvo===1?T.u[0]:T.u[1]}`}}
+  const porData=(x,y)=>x.data.localeCompare(y.data);
+  /* feitos: registros que cumprem a meta; fora do ano pedido, só informa quando foi */
+  const fim=(feitos,verbo,senao)=>{const l=[...feitos].sort(porData),ok=l.find(x=>inP(x.data));
+    return ok?{p:1,txt:`${verbo(ok)} em ${fmtDate(ok.data)}`}:{p:0,txt:l.length?`${verbo(l[l.length-1])} em ${fmtDate(l[l.length-1].data)}; falta em ${m.ano}`:senao()}};
+  if(T.k==="via"){
+    const r=state.ascents.filter(a=>mesmaVia(m,a));
+    return fim(r.filter(a=>a.tipo==="esportiva"?cadena(a):feita(a)),a=>cadena(a)?"Encadenada":"Concluída",()=>{
+      const pj=[...projetos().values()].find(p=>mesmaVia(m,p.a));
+      return pj?`Em projeto · ${plural(pj.tent,"tentativa","tentativas")}`:r.length?"Já tentada, ainda não concluída guiando":"Ainda não registrada"});
+  }
+  if(T.k==="grau"){
+    const ord=m.sis==="br"?CRUX:SYSTEMS[m.sis].g,ix=a=>ord.indexOf(m.sis==="br"?a.crux:a.grau),l=state.ascents.filter(a=>(a.sistema||"br")===m.sis&&fechou(a)&&ix(a)>=0);
+    return fim(l.filter(a=>ix(a)>=ord.indexOf(m.grau)),a=>`${a.via}, ${ord[ix(a)]},`,()=>l.length?`Máximo guiando até agora: ${ord[Math.max(...l.map(ix))]}`:"Nenhuma via guiada nesse sistema ainda");
+  }
+  if(T.k==="cume"){
+    const k=pk(m.nome),asc=state.ascents.filter(a=>pk(a.local)===k),trk=state.treks.filter(t=>t.cume&&pk(t.cume)===k);
+    return fim([...asc.filter(a=>a.cume),...trk.filter(t=>t.cumeOk)],()=>"Cume",()=>asc.length+trk.length?"Já visitada, falta o cume":"Ainda não registrada");
+  }
+  return fim(state.treks.filter(t=>nk(t.nome)===nk(m.nome)),()=>"Feita",()=>"Ainda não registrada");
+}
 
 /* ================= regras ABGM (CBME DT-2016/04) ================= */
 const BUCKETS=[
@@ -1068,7 +1111,8 @@ function totals(){
 }
 function goalCards(){
   const cards=[];
-  for(const m of state.objetivos.metas){const v=metaValue(m),p=Math.min(v/m.alvo,1);cards.push(`<a class="card goal ${p>=1?"done":""}" href="#objetivos"><h4>${esc(metaTitle(m))}</h4><div class="meter"><i style="width:${p*100}%"></i></div><span class="val">${nf(v,m.tipo==="km"?1:0)} / ${nf(m.alvo)}</span></a>`)}
+  for(const m of state.objetivos.metas){const {p,txt}=metaProg(m);cards.push(`<a class="card goal ${p>=1?"done":""}" href="#objetivos"><h4>${esc(metaTitle(m))}</h4><div class="meter"><i style="width:${p*100}%"></i></div><span class="val">${esc(txt)}</span></a>`)}
+  const pj=[...projetos().values()];if(pj.length)cards.push(`<a class="card goal" href="#objetivos"><h4>${pj.length===1?"Projeto em aberto":"Projetos em aberto"}</h4><span class="val">${esc(pj.map(x=>x.a.via).slice(0,3).join(", "))}${pj.length>3?` e mais ${pj.length-3}`:""}</span></a>`);
   for(const id of state.objetivos.listas){const L=LISTAS[id];if(!L)continue;const pr=listProgress(id),p=pr.feitos/pr.itens.length;cards.push(`<a class="card goal ${p>=1?"done":""}" href="#objetivos"><h4>${esc(L.n)}</h4><div class="meter"><i style="width:${p*100}%"></i></div><span class="val">${pr.feitos} de ${pr.itens.length} cumes</span></a>`)}
   if(abgm()){const a=abgmPct();cards.push(`<a class="card goal" href="#abgm"><h4>Homologação ABGM · ${abgm()==="mon"?"Guia de Montanha":"Guia de Escalada"}</h4><div class="meter"><i style="width:${a.pct}%"></i></div><span class="val">${a.pct}% · ${a.done} de ${a.total} requisitos</span></a>`)}
   return cards;
@@ -1088,19 +1132,58 @@ function renderInicio(){
 
 /* ================= objetivos ================= */
 function renderObjetivos(){
-  const ms=state.objetivos.metas;
-  $("metaList").innerHTML=ms.length?ms.map(m=>{const v=metaValue(m),p=Math.min(v/m.alvo,1),u=META_TIPOS[m.tipo].u;
-    return `<div class="metarow ${p>=1?"done":""}"><div><b style="font-size:14px">${esc(metaTitle(m))}</b><div class="muted" style="font-size:13px">${nf(v,m.tipo==="km"?1:0)} de ${nf(m.alvo)} ${esc(m.alvo===1?u[0]:u[1])}${p>=1?" · meta alcançada":""}</div></div><button type="button" class="btn small" data-metadel="${m.id}">Remover</button><div class="meter"><i style="width:${p*100}%"></i></div></div>`}).join("")
-    :`<p class="muted" style="margin:0;font-size:14px">Nenhuma meta ainda.</p>`;
+  ["esc","mon"].forEach(g=>{
+    const ms=state.objetivos.metas.filter(m=>META_TIPOS[m.tipo]&&META_TIPOS[m.tipo].g===g);
+    document.querySelector(`[data-metas="${g}"]`).innerHTML=ms.length?ms.map(m=>{const {p,txt}=metaProg(m);
+      return `<div class="metarow ${p>=1?"done":""}"><div style="min-width:0"><b style="font-size:14px">${esc(metaTitle(m))}</b><div class="muted" style="font-size:13px">${esc(txt)}${p>=1?" · meta alcançada":""}</div></div><button type="button" class="btn small" data-metadel="${m.id}" aria-label="Remover meta ${esc(metaTitle(m))}">Remover</button><div class="meter"><i style="width:${p*100}%"></i></div></div>`}).join("")
+      :`<p class="muted" style="margin:0;font-size:14px">Nenhuma meta ainda.</p>`;
+  });
+  const pj=[...projetos().values()].sort((x,y)=>y.ult.localeCompare(x.ult));
+  $("projList").innerHTML=pj.length?pj.map(({a,tent,dias,ult})=>`<div class="metarow"><div style="min-width:0"><b style="font-size:14px">${esc(a.via)}</b> <span class="mono" style="font-size:13px">${esc(gradeStr(a))}</span><div class="muted" style="font-size:13px">${esc(a.local)} · ${plural(tent,"tentativa","tentativas")} em ${plural(dias,"dia","dias")} · última em ${fmtDate(ult)}</div></div>${projBtns(a)}</div>`).join("")
+    :`<p class="muted" style="margin:6px 0 0;font-size:14px">Nenhum projeto. Para abrir um, registre a via com o estilo Projeto.</p>`;
   $("listBox").innerHTML=Object.entries(LISTAS).map(([id,L])=>{const on=state.objetivos.listas.includes(id),pr=listProgress(id);
     return `<div class="card obj"><label class="chk" style="font-size:15px"><input type="checkbox" data-lista="${id}" ${on?"checked":""}> <b>${esc(L.n)}</b> <span class="muted">· ${pr.feitos} de ${pr.itens.length}</span></label><p class="muted" style="margin:0;font-size:13px">${esc(L.d)}</p>${on?`<div class="listgrid">${pr.itens.map(i=>`<div class="peakitem ${i.done?"ok":""}"><span>${i.done?"✓ ":""}${esc(i.n)}</span><span class="mono">${i.a?nf(i.a)+" m":""}</span></div>`).join("")}</div>`:""}</div>`}).join("");
   $("ob-abgm").value=abgm()||"";$("ob-abgmLink").hidden=!abgm();
 }
-$("m-tipo").innerHTML=Object.entries(META_TIPOS).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join("");
-$("m-ano").innerHTML=`<option value="">Desde sempre</option>`+[YEAR-1,YEAR,YEAR+1,YEAR+2].map(y=>`<option value="${y}" ${y===YEAR+1?"selected":""}>Em ${y}</option>`).join("");
-$("m-add").addEventListener("click",()=>{const alvo=+$("m-alvo").value;if(!(alvo>0)){$("m-alvo").setAttribute("aria-invalid","true");$("m-alvo").focus();toast("Informe quanto quer alcançar");return}
-  $("m-alvo").removeAttribute("aria-invalid");const m={id:nextId(),tipo:$("m-tipo").value,alvo,ano:$("m-ano").value?+$("m-ano").value:null};state.objetivos.metas.push(m);$("m-alvo").value="";save();renderObjetivos();toast("Meta criada")});
-$("metaList").addEventListener("click",e=>{const b=e.target.closest("[data-metadel]");if(!b)return;state.objetivos.metas=state.objetivos.metas.filter(m=>m.id!==+b.dataset.metadel);save();renderObjetivos()});
+const ANO_PADRAO=TODAY.getMonth()>=10?YEAR+1:YEAR;
+["esc","mon"].forEach(g=>{
+  const F=document.querySelector(`[data-mform="${g}"]`),id=n=>`m-${g}-${n}`,el=n=>$(id(n));
+  const campo=(n,lbl,ctl,w)=>`<div class="f${w?" w2":""}" data-c="${n}"><label for="${id(n)}">${lbl}</label>${ctl}</div>`;
+  F.innerHTML=campo("tipo","Nova meta",`<select id="${id("tipo")}">${Object.entries(META_TIPOS).filter(([,v])=>v.g===g&&!v.antiga).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join("")}</select>`,true)
+    +campo("nome","Nome",`<input id="${id("nome")}" autocomplete="off">`,true)
+    +campo("local","Setor ou montanha (opcional)",`<input id="${id("local")}" list="dl-locais" autocomplete="off">`)
+    +campo("sis","Sistema",`<select id="${id("sis")}">${Object.entries(SYSTEMS).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join("")}</select>`)
+    +campo("grau","Grau",`<select id="${id("grau")}"></select>`)
+    +campo("alvo","Quanto",`<input id="${id("alvo")}" type="number" min="1" inputmode="numeric">`)
+    +campo("ano","Prazo",`<select id="${id("ano")}"><option value="">Sem prazo</option>${[0,1,2,3].map(i=>`<option value="${YEAR+i}">Em ${YEAR+i}</option>`).join("")}</select>`)
+    +`<button type="submit" class="btn primary">Adicionar meta</button>`;
+  const graus=()=>{const s=el("sis").value,l=s==="br"?CRUX:SYSTEMS[s].g;el("grau").innerHTML=l.map(x=>`<option>${x}</option>`).join("");el("grau").value=s==="br"?"VIIa":l[Math.floor(l.length/2)]};
+  const ajusta=()=>{const T=META_TIPOS[el("tipo").value],mostra={nome:["via","cume","trilha"].includes(T.k),local:T.k==="via",sis:T.k==="grau",grau:T.k==="grau",alvo:T.k==="num"};
+    Object.entries(mostra).forEach(([n,v])=>F.querySelector(`[data-c="${n}"]`).hidden=!v);
+    F.querySelector('[data-c="nome"] label').textContent={via:"Qual via",cume:"Qual montanha",trilha:"Qual trilha ou travessia"}[T.k]||"Nome";
+    el("nome").setAttribute("list",{via:"dl-vias",cume:"dl-locais",trilha:"dl-trilhas"}[T.k]||"");
+    el("nome").placeholder={via:"Ex.: Italianos",cume:"Ex.: Aconcágua",trilha:"Ex.: Travessia da Serra Fina"}[T.k]||"";
+    if(T.q)F.querySelector('[data-c="alvo"] label').textContent=T.q;
+    el("ano").value=T.k==="num"?String(ANO_PADRAO):"";F.querySelectorAll("[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"))};
+  el("tipo").addEventListener("change",()=>{el("nome").value="";el("local").value="";el("alvo").value="";ajusta()});
+  el("sis").addEventListener("change",graus);
+  el("nome").addEventListener("change",()=>{if(el("tipo").value!=="via_esp"||el("local").value)return;const a=[...state.ascents].reverse().find(x=>nk(x.via)===nk(el("nome").value));if(a)el("local").value=a.local});
+  F.addEventListener("submit",e=>{e.preventDefault();
+    const tipo=el("tipo").value,T=META_TIPOS[tipo],m={id:0,tipo,ano:el("ano").value?+el("ano").value:null};
+    const falta=(n,msg)=>{el(n).setAttribute("aria-invalid","true");el(n).focus();toast(msg)};
+    F.querySelectorAll("[aria-invalid]").forEach(x=>x.removeAttribute("aria-invalid"));
+    if(T.k==="num"){m.alvo=+el("alvo").value;if(!(m.alvo>0))return falta("alvo",T.q+"?")}
+    else if(T.k==="grau"){m.sis=el("sis").value;m.grau=el("grau").value}
+    else{m.nome=el("nome").value.trim();if(!m.nome)return falta("nome",F.querySelector('[data-c="nome"] label').textContent+"?");if(T.k==="via")m.local=el("local").value.trim();
+      /* adota a grafia de quem já está registrado ou no catálogo */
+      const c=T.k==="via"?state.ascents.find(a=>mesmaVia(m,a)):T.k==="trilha"?state.treks.find(t=>nk(t.nome)===nk(m.nome)):PEAKS.find(p=>pk(p.n)===pk(m.nome));
+      if(c){m.nome=T.k==="via"?c.via:T.k==="trilha"?c.nome:c.n;if(T.k==="via"&&m.local)m.local=c.local}}
+    if(state.objetivos.metas.some(x=>metaTitle(x)===metaTitle(m))){toast("Essa meta já está na lista");return}
+    m.id=nextId();state.objetivos.metas.push(m);el("nome").value="";el("local").value="";el("alvo").value="";
+    save();refreshLists();renderObjetivos();toast("Meta criada")});
+  graus();ajusta();
+});
+document.querySelector(".goalcols").addEventListener("click",e=>{const b=e.target.closest("[data-metadel]");if(!b)return;state.objetivos.metas=state.objetivos.metas.filter(m=>m.id!==+b.dataset.metadel);save();refreshLists();renderObjetivos()});
 $("listBox").addEventListener("change",e=>{const c=e.target.closest("[data-lista]");if(!c)return;const id=c.dataset.lista,L=state.objetivos.listas;if(c.checked&&!L.includes(id))L.push(id);if(!c.checked)state.objetivos.listas=L.filter(x=>x!==id);save();renderObjetivos()});
 $("ob-abgm").addEventListener("change",e=>{state.objetivos.abgm=e.target.value||null;save();updateNav();renderObjetivos();toast(abgm()?"Homologação ABGM ativada":"Homologação ABGM desativada")});
 
@@ -1547,8 +1630,10 @@ $("t-tipo").addEventListener("change",altBox);
 function refreshLists(){
   if(!state)return;
   const vias=[...new Map(state.ascents.map(a=>[keyVia(a),a])).values()];
-  $("dl-vias").innerHTML=vias.map(a=>`<option value="${esc(a.via)}">${esc(a.local)} · ${esc(gradeStr(a))}</option>`).join("");
-  const locais=new Set([...PEAKS.map(p=>p.n),...state.ascents.map(a=>a.local),...state.treks.map(t=>t.cume).filter(Boolean)]);
+  const metas=state.objetivos.metas,temVia=m=>vias.some(a=>mesmaVia(m,a));
+  $("dl-vias").innerHTML=vias.map(a=>`<option value="${esc(a.via)}">${esc(a.local)} · ${esc(gradeStr(a))}</option>`).join("")+metas.filter(m=>m.tipo==="via_esp"&&!temVia(m)).map(m=>`<option value="${esc(m.nome)}">${esc([m.local,"meta"].filter(Boolean).join(" · "))}</option>`).join("");
+  $("dl-trilhas").innerHTML=[...new Set([...state.treks.map(t=>t.nome),...metas.filter(m=>m.tipo==="trilha_esp").map(m=>m.nome)])].map(n=>`<option value="${esc(n)}"></option>`).join("");
+  const locais=new Set([...PEAKS.map(p=>p.n),...state.ascents.map(a=>a.local),...state.treks.map(t=>t.cume).filter(Boolean),...metas.filter(m=>m.tipo==="cume_esp").map(m=>m.nome)]);
   $("dl-locais").innerHTML=[...locais].map(n=>`<option value="${esc(n)}"></option>`).join("");
 }
 /* preenche o formulário com uma via já registrada, sugerindo o estilo pelo histórico dela */
@@ -1558,7 +1643,8 @@ function fillVia(prev){
   $("i-ext").value=prev.ext;$("i-enf").value=prev.enf||"";$("i-alt").value=prev.alt||"";$("i-prot").value=prev.prot;$("i-rocha").value=prev.rocha||"";setEstilos(projetos().has(keyVia(prev))?"projeto":repIndex().vias.has(keyVia(prev))?"repetida":null);
 }
 $("i-via").addEventListener("change",()=>{
-  if(editing)return;const v=norm($("i-via").value);const prev=[...state.ascents].reverse().find(a=>norm(a.via)===v);if(!prev)return;
+  if(editing)return;const v=norm($("i-via").value);const prev=[...state.ascents].reverse().find(a=>norm(a.via)===v);
+  if(!prev){const m=state.objetivos.metas.find(m=>m.tipo==="via_esp"&&nk(m.nome)===nk(v));if(m){$("i-via").value=m.nome;if(m.local&&!$("i-local").value){$("i-local").value=m.local;$("i-local").dispatchEvent(new Event("change"))}}return}
   fillVia(prev);previewVia();toast("Dados da via preenchidos do seu registro anterior");
 });
 /* botões do projeto: novo registro com a via preenchida; "saiu" soma as tentativas anteriores */
